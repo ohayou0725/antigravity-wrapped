@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antigravity 年度回顾</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23161412'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='10' transform='rotate(-28 32 32)' fill='none' stroke='%23C8F43A' stroke-width='3.5'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='%23F3EEE3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F3EEE3; --ink:#161412; --orange:#E2653A; --lime:#C8F43A; --violet:#6C4BFF; --pink:#FF7AB8;
+  --sky:#55C6F5; --sun:#FFC53D; --forest:#0F3B2D; --mint:#A3F0C4; --night:#1A1240; --blue:#37BDF8;
+  --display:"Bricolage Grotesque", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono:"JetBrains Mono", "PingFang SC", ui-monospace, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0b0a;color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center;transition:background .8s ease}
+#backdrop{position:fixed;inset:-10%;filter:blur(80px) saturate(1.2);opacity:.55;transition:background .8s ease;z-index:0}
+.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* chrome */
+.bars{position:absolute;top:2.6cqw;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:50}
+.bar{flex:1;height:.8cqw;min-height:3px;border-radius:9px;background:rgba(127,127,127,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:9px}
+.chrome{position:absolute;top:5.2cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:50;font:700 2.7cqw/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.chrome .brand{display:inline-flex;align-items:center;gap:1.8cqw}
+.chrome .brand svg{width:4.4cqw;height:4.4cqw}
+.chrome .btns{display:flex;gap:2cqw}
+.chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.18)}
+.chrome button svg{width:4.2cqw;height:4.2cqw;fill:currentColor}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+.nav:hover{background:rgba(255,255,255,.2)}
+@media (max-width:900px){.nav{display:none}}
+/* slides */
+.slide{position:absolute;inset:0;padding:17cqw 8cqw 9cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:auto}
+.slide .shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.slide .content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+.a{opacity:0}
+.active .a{animation:rise .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+.active .pop{animation:pop .7s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d,0s)}
+.active .slideL{animation:slideL .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+.active .fade{animation:fadein 1.2s ease both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(7cqw)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-30cqw)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx,3cqw),var(--dy,-4cqw)) rotate(var(--rot,20deg))}100%{transform:translate(0,0) rotate(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.shape{position:absolute;animation:drift var(--t,14s) ease-in-out infinite}
+.kicker{font:700 3.1cqw/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.h1{font-weight:800;font-size:10.5cqw;line-height:1.08;letter-spacing:-.02em}
+.h2{font-weight:800;font-size:7.8cqw;line-height:1.12;letter-spacing:-.015em}
+.h3{font-weight:700;font-size:5.4cqw;line-height:1.2;letter-spacing:-.01em}
+.big{font-weight:800;font-size:25cqw;line-height:.85;letter-spacing:-.05em;font-variation-settings:"wdth" 75;font-variant-numeric:tabular-nums}
+.body{font-weight:500;font-size:4.5cqw;line-height:1.28}
+.small{font:500 2.7cqw/1.35 var(--mono);opacity:.75}
+.spacer{flex:1}
+.mt1{margin-top:2cqw}.mt2{margin-top:4cqw}.mt3{margin-top:7cqw}
+/* lists */
+.rank{display:flex;flex-direction:column;gap:2.6cqw}
+.row{display:flex;align-items:center;gap:3.4cqw}
+.row .n{font-weight:800;font-size:7cqw;width:8cqw;font-variant-numeric:tabular-nums}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:800;font-size:5.6cqw;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.row .t small{font:500 2.9cqw/1.3 var(--mono);opacity:.75}
+.hero1{display:flex;align-items:center;gap:4cqw;padding:4cqw;border-radius:5cqw;margin-bottom:3cqw}
+.hero1 .disc{width:24cqw;height:24cqw;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:12cqw}
+.barrow{display:grid;grid-template-columns:36cqw 1fr 12cqw;align-items:center;gap:2.4cqw}.barrow .val{font:700 3.2cqw/1 var(--mono);text-align:right}
+.barrow .lab{font-weight:700;font-size:4.1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .track{height:6.6cqw;border-radius:2cqw;position:relative}
+.barrow .fill{display:block;height:100%;border-radius:2cqw;width:0;transition:width 1.3s cubic-bezier(.2,.9,.2,1)}
+/* stacked bar list (full labels, zero truncation) */
+.sbars{display:flex;flex-direction:column;gap:2.2cqw}
+.sbar{display:flex;flex-direction:column;gap:1cqw}
+.sbar .head{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+.sbar .lab{font-weight:700;font-size:4.1cqw;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .val{font:700 3.2cqw/1 var(--mono);flex:none}
+.sbar .track{height:3.2cqw;border-radius:1.8cqw;overflow:hidden;position:relative}
+.sbar .fill{display:block;height:100%;border-radius:1.8cqw;width:0;transition:width 1.3s cubic-bezier(.2,.9,.2,1)}
+.tokbar{display:flex;height:4.4cqw;border-radius:99cqw;overflow:hidden;gap:.6cqw;background:rgba(255,255,255,.12);padding:.4cqw}
+.tokbar i{display:block;height:100%;border-radius:99cqw}
+/* terminal */
+.term{border-radius:4cqw;overflow:hidden;background:#0b0a09;color:#EDE8DC;box-shadow:0 3cqw 0 rgba(0,0,0,.25)}
+.term .top{display:flex;gap:1.6cqw;padding:3cqw;background:#24201c}
+.term .top i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#ff5f57}.term .top i:nth-child(2){background:#febc2e}.term .top i:nth-child(3){background:#28c840}
+.term pre{font:500 4.4cqw/1.45 var(--mono);padding:5cqw;white-space:pre-wrap;word-break:break-word;min-height:30cqw}
+.term .cur{display:inline-block;width:2.4cqw;height:5cqw;background:var(--orange);vertical-align:-.8cqw;animation:blink 1s steps(1) infinite}
+/* heatmap */
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw 3.4cqw}.mon .mn{font:700 2.4cqw/1 var(--mono);text-transform:uppercase;margin-bottom:1.2cqw}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw}.cal i{aspect-ratio:1;border-radius:.6cqw;opacity:0}.active .cal i{animation:pop .45s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+/* quiz */
+.opts{display:flex;flex-direction:column;gap:3cqw}
+.opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4.6cqw 5cqw;border-radius:99cqw;font-weight:800;font-size:6.6cqw;border:.6cqw solid currentColor;transition:transform .2s, background .3s, color .3s;position:relative;z-index:35}
+.opt:hover{transform:scale(1.02)}
+.opt.right{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.opt.wrong{opacity:.4;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-2cqw)}75%{transform:translateX(2cqw)}}
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.tile{border-radius:4.5cqw;padding:4cqw;display:flex;flex-direction:column;gap:1cqw;min-height:30cqw}
+.tile b{font-weight:800;font-size:10cqw;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tile span{font-weight:600;font-size:3.4cqw;line-height:1.2}
+.tile em{font:500 2.5cqw/1.3 var(--mono);font-style:normal;opacity:.7;margin-top:auto}
+/* interactive vibe & invoice */
+.vibe-tile{border:0;text-align:left;font-family:inherit;cursor:pointer;position:relative;z-index:35;min-height:20cqw;padding:3.2cqw 3.6cqw;transition:transform .16s ease, box-shadow .16s ease}
+.vibe-tile:hover{transform:translateY(-.5cqw)}
+.vibe-tile:active{transform:scale(.97)}
+.vibe-tile.on{box-shadow:0 0 0 .8cqw #161412, 0 1.4cqw 0 rgba(22,20,18,.28)}
+.vibe-tile b{font-size:8.5cqw}
+.quote-box{border-radius:4cqw;padding:3.6cqw 4.2cqw;background:#161412;color:#F3EEE3;min-height:18cqw;display:flex;flex-direction:column;justify-content:center;gap:1.2cqw}
+.quote-box .qhead{font:700 2.4cqw/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#C8F43A}
+.quote-box .qtxt{font-weight:600;font-size:3.9cqw;line-height:1.28;word-break:break-word}
+.inv-list{display:flex;flex-direction:column;gap:2.4cqw}
+.inv-row{display:flex;flex-direction:column;gap:.8cqw}
+.inv-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+.inv-top b{font-weight:800;font-size:4.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-top span{font:700 4.2cqw/1 var(--mono);flex:none}
+.inv-meta{font:500 2.5cqw/1.2 var(--mono);opacity:.7}
+.inv-track{height:1.8cqw;border-radius:99cqw;background:rgba(22,20,18,.1);overflow:hidden}
+.inv-fill{display:block;height:100%;border-radius:99cqw;width:0;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.inv-total{border-radius:4cqw;padding:3.6cqw 4.4cqw;background:#161412;color:#F3EEE3;display:flex;justify-content:space-between;align-items:center;gap:3cqw}
+/* personality */
+.code{display:flex;gap:2.4cqw}
+.code div{flex:1;border-radius:3.6cqw;padding:3cqw 2cqw;text-align:center;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.code b{display:block;font-weight:800;font-size:11cqw;line-height:1}
+.code small{display:block;font:700 2.3cqw/1.2 var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-top:1cqw}
+.aura{position:absolute;inset:-20%;filter:blur(14cqw);opacity:.95}
+.aura i{position:absolute;border-radius:50%;animation:drift 9s ease-in-out infinite}
+/* summary */
+.cardimg{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw}
+.swatches{display:flex;gap:3cqw;justify-content:center;margin:3cqw 0}
+.swatches button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;border:.7cqw solid rgba(255,255,255,.5);position:relative;z-index:35}
+.swatches button.on{border-color:#fff;transform:scale(1.15)}
+.actions{display:flex;gap:2.4cqw;position:relative;z-index:35}
+.actions button{all:unset;cursor:pointer;flex:1;text-align:center;padding:3.2cqw 2cqw;border-radius:99cqw;font-weight:800;font-size:3.7cqw;white-space:nowrap;background:#fff;color:var(--ink)}
+.actions button.ghost{background:transparent;color:#fff;border:.5cqw solid rgba(255,255,255,.6)}
+.unofficial{text-align:center;margin-top:2.4cqw;font:500 2.1cqw/1.3 var(--mono);opacity:.48}
+.start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.4cqw 8cqw;border-radius:99cqw;background:var(--ink);color:var(--cream);font-weight:800;font-size:5.4cqw;position:relative;z-index:35}
+.start svg{width:5cqw;height:5cqw;fill:currentColor}
+.traits{display:grid;gap:2.2cqw}.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}.trait span:last-child{text-align:right}.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
+.ring{position:absolute;width:150cqw;height:150cqw;right:-80cqw;bottom:-72cqw;animation:spin 40s linear infinite}
+.ring text{font:800 7.4px var(--display);letter-spacing:1.4px;text-transform:uppercase}
+.books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:2cqw .8cqw;border-bottom:1cqw solid #161412}
+.books i{width:100%;border-radius:.8cqw .8cqw .3cqw .3cqw;opacity:0;transform:translateY(-60cqw)}
+.active .books i{animation:drop .7s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--d)}
+@keyframes drop{to{opacity:1;transform:none}}
+.dots{display:grid;grid-template-columns:repeat(40,1fr);gap:.55cqw}
+.dots i{aspect-ratio:1;border-radius:50%;background:currentColor;opacity:.22}
+.dots i.me{opacity:1;background:var(--lime);animation:pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 .6cqw var(--lime)}
+.foot{font:500 2.4cqw/1.35 var(--mono);opacity:.65;margin-top:3cqw}
+.paused-ind{position:absolute;inset:0;display:none;place-items:center;z-index:45;pointer-events:none}
+.paused .paused-ind{display:grid}
+.paused-ind span{background:rgba(0,0,0,.55);color:#fff;font:700 3cqw/1 var(--mono);padding:3cqw 5cqw;border-radius:99cqw;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<button class="nav" id="navPrev" style="left:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="上一页">&#8249;</button>
+<button class="nav" id="navNext" style="right:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="下一页">&#8250;</button>
+<main class="stage" id="stage">
+  <div class="bars" id="bars"></div>
+  <div class="chrome" id="chrome">
+    <span class="brand" id="brandline">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-28 20 20)" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20 7l3.2 9.8L33 20l-9.8 3.2L20 33l-3.2-9.8L7 20l9.8-3.2z" fill="currentColor"/></svg>
+      <span>Antigravity 年度回顾</span>
+    </span>
+    <span class="btns">
+      <button id="btnPause" aria-label="暂停"><svg viewBox="0 0 24 24" id="icoPause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button id="btnSound" aria-label="声音"><svg viewBox="0 0 24 24" id="icoSound"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+    </span>
+  </div>
+  <div id="slides"></div>
+  <div class="paused-ind"><span>已暂停</span></div>
+  <div class="grain"></div>
+</main>
+
+<script id="wrapped-data" type="application/json">/*__WRAPPED_DATA__*/null</script>
+<script>
+"use strict";
+/* ============================== data ============================== */
+const DEMO = {
+  year: 2026, name: "Alex",
+  coverage: {
+    firstDay: "2026-02-10", lastDay: "2026-12-04", transcriptFirstDay: "2026-02-10",
+    partial: false, files: 120, legacySessions: 0,
+    tokenCoverage: 1, turnsWithTokens: 11200, turnsTotal: 11200,
+    tokenFirstDay: "2026-02-10", effectiveTokenDays: 78,
+    modelCoverage: 1, unattributedTurns: 0,
+  },
+  totals: {
+    sessions: 96, transcriptSessions: 96, legacySessions: 0, sessionsWithTokens: 96,
+    prompts: 640, replies: 11200, activeHours: 142, minutes: 8520, agentHours: 198,
+    activeDays: 78, longestStreak: 19, streakEnd: "2026-11-28",
+    tokens: 1688421215, input: 96520575, output: 8571741, cacheRead: 1583328899, cacheWrite: 0,
+    replyWords: 182715, thinkingWords: 426011, promptWords: 28400, linesWritten: 64200, filesTouched: 890,
+    subagents: 29, artifacts: 37, planModeExits: 64, browserActions: 343, commits: 167, pushes: 128,
+    webSearches: 198, webFetches: 18, toolCalls: 14800, toolErrors: 103, projects: 9, medianSessionMin: 28,
+  },
+  value: { usd: 2140, cacheSavedUsd: 2450, perActiveDay: 27.44, topPct: 10 },
+  models: [
+    { name: "Gemini 3.8 Flash", msgs: 1736, tokens: 420000000, share: 0.41 },
+    { name: "Gemini 4 Hydrogen", msgs: 1310, tokens: 610000000, share: 0.31 },
+    { name: "Gemini 4 Neon", msgs: 890, tokens: 480000000, share: 0.21 },
+    { name: "Gemini 4 Carbon", msgs: 210, tokens: 120000000, share: 0.05 },
+    { name: "Orchestrator Neon", msgs: 84, tokens: 58421215, share: 0.02 },
+  ],
+  apiCosts: [
+    { name: "Gemini 4 Hydrogen", tokens: 610000000, rates: { input: 2.5, output: 15, cacheRead: 0.25 }, usd: 920, cacheSavedUsd: 1120 },
+    { name: "Gemini 4 Neon", tokens: 480000000, rates: { input: 2.5, output: 15, cacheRead: 0.25 }, usd: 740, cacheSavedUsd: 890 },
+    { name: "Gemini 3.8 Flash", tokens: 420000000, rates: { input: 0.3, output: 2.5, cacheRead: 0.03 }, usd: 210, cacheSavedUsd: 95 },
+    { name: "Gemini 4 Carbon", tokens: 120000000, rates: { input: 2.5, output: 15, cacheRead: 0.25 }, usd: 185, cacheSavedUsd: 240 },
+    { name: "Orchestrator Neon", tokens: 58421215, rates: { input: 2.5, output: 15, cacheRead: 0.25 }, usd: 85, cacheSavedUsd: 105 },
+  ],
+  topTokenModel: { name: "Gemini 4 Hydrogen", tokens: 610000000, share: 0.36 },
+  projects: [
+    { name: "saas-dashboard", hours: 44.2, sessions: 20, prompts: 180 },
+    { name: "api-gateway", hours: 28.6, sessions: 12, prompts: 115 },
+    { name: "mobile-app", hours: 21.4, sessions: 9, prompts: 98 },
+    { name: "cli-toolkit", hours: 14.1, sessions: 6, prompts: 64 },
+    { name: "design-system", hours: 9.8, sessions: 3, prompts: 41 },
+  ],
+  skills: [
+    { name: "code-review", count: 14 },
+    { name: "frontend-design", count: 11 },
+    { name: "tdd", count: 7 },
+    { name: "diagnosing-bugs", count: 5 },
+    { name: "antigravity_guide", count: 3 },
+  ],
+  slash: [],
+  tools: [
+    { name: "Terminal", count: 5768 },
+    { name: "Read", count: 3826 },
+    { name: "Edit", count: 1618 },
+    { name: "Tasks", count: 1275 },
+    { name: "Write", count: 1037 },
+    { name: "Browser", count: 343 },
+  ],
+  mcp: [{ name: "github", count: 80 }],
+  langs: [
+    { name: "TypeScript", share: 0.42 },
+    { name: "Python", share: 0.24 },
+    { name: "JavaScript", share: 0.16 },
+    { name: "Markdown", share: 0.10 },
+    { name: "CSS", share: 0.05 },
+    { name: "Shell", share: 0.03 },
+  ],
+  useCases: [
+    { name: "Building apps & sites", share: 0.36 },
+    { name: "Fixing bugs", share: 0.22 },
+    { name: "Research & learning", share: 0.16 },
+    { name: "Automation & agents", share: 0.12 },
+    { name: "Design & media", share: 0.08 },
+    { name: "DevOps & setup", share: 0.06 },
+  ],
+  clock: { hours: [12,8,4,2,1,2,6,18,45,70,88,95,82,90,104,110,98,74,60,68,84,96,72,38], peakHour: 15, peakLabel: "3 PM", label: "Afternoon Grinder" },
+  weekdays: [44, 110, 120, 115, 108, 96, 47],
+  heat: {},
+  biggestDay: { date: "2026-11-22", prompts: 62, hours: 8.4, agentHours: 14.1, sessions: 7 },
+  longestSession: { project: "saas-dashboard", minutes: 245, date: "2026-11-22", prompts: 44 },
+  longestChat: { title: "Realtime Analytics Dashboard", steps: 4530, prompts: 44, msgs: 890, date: "2026-11-22" },
+  receipts: {
+    absolutelyRight: 0, greatQuestion: 0, please: 18, thanks: 24, sorry: 3, swears: 4, pushback: 19, interrupts: 14, allCaps: 3, questions: 142, wow: 16,
+    topSwear: { word: "wtf", count: 2 }, politenessPct: 69, vibeLabel: "Balanced Boss", vibeLine: "Kind when it works. Real when it breaks.",
+    samples: {
+      swears: { text: "wtf why did the auth middleware break again after that refactor", date: "2026-10-14" },
+      please: { text: "please keep the existing database schema intact while adding indexes", date: "2026-09-21" },
+      thanks: { text: "thanks, that fixed the race condition cleanly!", date: "2026-11-02" },
+      sorry: { text: "sorry, my bad — I gave you the wrong env var name earlier", date: "2026-10-03" },
+      pushback: { text: "that's wrong, the chart still overflows on mobile viewports", date: "2026-11-11" },
+      wow: { text: "perfect, the animations and sound transitions nailed it", date: "2026-11-28" },
+    },
+  },
+  firstPrompt: { date: "2026-09-17", text: "Help me set up a Next.js dashboard with auth and live charts", project: "saas-dashboard" },
+  personality: {
+    key: "architect", name: "The Architect", tagline: "You came to build, and you built a lot.",
+    desc: "Most of your Antigravity time went into making things: new files, big edits, whole systems. You think in blueprints and let Antigravity lay the bricks.",
+    colors: ["#FF6B35", "#FFD23F"], runnerUp: "The Shipper", code: "BDOM",
+    legend: [
+      { letter: "B", word: "Builder" }, { letter: "D", word: "Delegator" },
+      { letter: "O", word: "Owl" }, { letter: "M", word: "Marathon" },
+    ],
+    traits: [
+      { label: "Builder", value: 0.72 }, { label: "Night owl", value: 0.36 },
+      { label: "Delegator", value: 0.48 }, { label: "Marathoner", value: 0.52 },
+    ],
+  },
+};
+(function fillDemoHeat() {
+  const d = new Date(2026, 8, 1);
+  for (let i = 0; i < 95; i++) {
+    const r = Math.sin(i * 1.7) * 0.5 + 0.5;
+    if (r > 0.25) DEMO.heat[d.toISOString().slice(0, 10)] = Math.round(r * 25);
+    d.setDate(d.getDate() + 1);
+  }
+})();
+
+const raw = document.getElementById('wrapped-data').textContent.trim();
+let D; try { D = JSON.parse(raw); } catch { D = null; }
+const params = new URLSearchParams(location.search);
+if (!D || params.has('demo')) D = DEMO;
+const MUTED_START = params.has('mute');
+
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n || 0).toLocaleString('en-US');
+const short = n => {
+  n = n || 0; const a = Math.abs(n);
+  if (a >= 1e12) return (n / 1e12).toFixed(1).replace(/\.0$/, '') + 'T';
+  if (a >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+  if (a >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (a >= 1e4) return (n / 1e3).toFixed(0) + 'K';
+  return fmt(n);
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+const DAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const dt = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const dateLong = k => { const d = dt(k); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+const pct = x => { const p = x * 100; return p >= 10 ? Math.round(p) + '%' : p >= 1 ? p.toFixed(1).replace(/\.0$/, '') + '%' : '<1%'; };
+const bigSize = (str, max = 46) => Math.min(max, 150 / Math.max(1, String(str).length));
+const fmtUsd = v => (v >= 10 ? '$' + fmt(v) : v >= 0.01 ? '$' + Number(v).toFixed(2) : '<$0.01');
+const TOOL_ZH = {
+  Terminal: '终端命令', Read: '读取文件', Edit: '编辑代码', Write: '写入文件',
+  Browser: '浏览器自动化', 'Web Search': '联网搜索', 'Web Fetch': '网页抓取',
+  Tasks: '任务管理', Schedule: '定时任务', Search: '代码搜索', MCP: 'MCP 连接器',
+};
+const CASE_ZH = {
+  'Building apps & sites': '开发应用与网站',
+  'Fixing bugs': '排查修复 Bug',
+  'Automation & agents': '自动化与 Agent',
+  'Writing & content': '写作与内容创作',
+  'Data & analysis': '数据与分析',
+  'Research & learning': '调研与学习',
+  'Design & media': '设计与多媒体',
+  'DevOps & setup': '部署与环境配置',
+  'Refactoring & cleanup': '重构与代码整理',
+  'Testing & review': '测试与代码审查',
+  'Everything else': '其他探索',
+};
+const zhTool = n => TOOL_ZH[n] || n;
+const zhCase = n => CASE_ZH[n] || n;
+const T = D.totals || {};
+const YEAR = D.year;
+
+/* ============================== palette ============================== */
+const P = {
+  cream:  { bg: '#F3EEE3', fg: '#161412', ac: '#E2653A', soft: 'rgba(22,20,18,.08)' },
+  orange: { bg: '#E2653A', fg: '#FFF6EA', ac: '#161412', soft: 'rgba(255,255,255,.16)' },
+  ink:    { bg: '#161412', fg: '#F3EEE3', ac: '#C8F43A', soft: 'rgba(255,255,255,.08)' },
+  violet: { bg: '#6C4BFF', fg: '#FFF8EE', ac: '#C8F43A', soft: 'rgba(255,255,255,.14)' },
+  pink:   { bg: '#FF7AB8', fg: '#161412', ac: '#161412', soft: 'rgba(22,20,18,.1)' },
+  lime:   { bg: '#C8F43A', fg: '#161412', ac: '#6C4BFF', soft: 'rgba(22,20,18,.09)' },
+  sky:    { bg: '#55C6F5', fg: '#161412', ac: '#E2653A', soft: 'rgba(22,20,18,.09)' },
+  forest: { bg: '#0F3B2D', fg: '#A3F0C4', ac: '#FFC53D', soft: 'rgba(163,240,196,.12)' },
+  sun:    { bg: '#FFC53D', fg: '#161412', ac: '#6C4BFF', soft: 'rgba(22,20,18,.09)' },
+  night:  { bg: '#1A1240', fg: '#F3EEE3', ac: '#FF7AB8', soft: 'rgba(255,255,255,.1)' },
+};
+
+/* decorative shapes: cut-paper feel */
+function shapes(list) {
+  return `<div class="shapes">${list.map(s => {
+    const st = `left:${s.x}cqw;top:${s.y}cqh;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t || 14}s;--dx:${s.dx || 3}cqw;--dy:${s.dy || -4}cqw;--rot:${s.r || 18}deg;opacity:${s.o ?? 1}`;
+    let svg = '';
+    if (s.k === 'circle') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${s.c}"/></svg>`;
+    if (s.k === 'ring') svg = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="${s.c}" stroke-width="12"/></svg>`;
+    if (s.k === 'half') svg = `<svg viewBox="0 0 100 100"><path d="M0 50a50 50 0 0 1 100 0z" fill="${s.c}"/></svg>`;
+    if (s.k === 'star') {
+      let d = '';
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 ? 22 : 50, a = i * Math.PI / 8;
+        d += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1);
+      }
+      svg = `<svg viewBox="0 0 100 100"><path d="${d}z" fill="${s.c}"/></svg>`;
+    }
+    if (s.k === 'flower') {
+      let d = '';
+      for (let i = 0; i <= 72; i++) {
+        const a = i / 72 * Math.PI * 2, r = 40 + 10 * Math.sin(a * 6);
+        d += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1);
+      }
+      svg = `<svg viewBox="0 0 100 100"><path d="${d}z" fill="${s.c}"/></svg>`;
+    }
+    if (s.k === 'squiggle') svg = `<svg viewBox="0 0 200 60"><path d="M5 30q20-30 40 0t40 0 40 0 40 0 30 0" fill="none" stroke="${s.c}" stroke-width="14" stroke-linecap="round"/></svg>`;
+    if (s.k === 'stripes') svg = `<svg viewBox="0 0 100 100">${[0, 1, 2, 3, 4].map(i => `<rect x="0" y="${i * 20}" width="100" height="10" rx="5" fill="${s.c}"/>`).join('')}</svg>`;
+    if (s.k === 'grid') svg = `<svg viewBox="0 0 100 100">${Array.from({ length: 25 }, (_, i) => `<circle cx="${10 + (i % 5) * 20}" cy="${10 + Math.floor(i / 5) * 20}" r="4" fill="${s.c}"/>`).join('')}</svg>`;
+    return `<div class="shape" style="${st}">${svg}</div>`;
+  }).join('')}</div>`;
+}
+
+/* ============================== music (live Web Audio synth, zero samples) ============================== */
+const Music = (() => {
+  let ctx, master, comp, verbIn, delayIn, noise, timer, step = 0, nextT = 0, energy = 0, muted = MUTED_START, started = false;
+  const BPM = 112, SPB = 60 / BPM / 4, VOL = 0.5;
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  const CH = [[53, 57, 60, 64], [52, 55, 60, 62], [50, 53, 57, 60], [50, 53, 58, 62]];
+  const BASS = [41, 36, 38, 34];
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
+    const conv = ctx.createConvolver(); const len = ctx.sampleRate * 2.6; const ib = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    conv.buffer = ib; verbIn = ctx.createGain(); const vg = ctx.createGain(); vg.gain.value = .32; verbIn.connect(conv); conv.connect(vg); vg.connect(master);
+    const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 3; const fb = ctx.createGain(); fb.gain.value = .3; const dg = ctx.createGain(); dg.gain.value = .22;
+    delayIn = ctx.createGain(); delayIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(master);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  const env = (g, t, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+  function noiseSrc(t, dur) { const s = ctx.createBufferSource(); s.buffer = noise; s.start(t, Math.random()); s.stop(t + dur); return s; }
+  function kick(t, v = 1, long = 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .13 + long * .2); env(g, t, .003, .9 * v, .32 + long); o.connect(g); g.connect(master); o.start(t); o.stop(t + .5 + long); }
+  function clap(t) { const s = noiseSrc(t, .3), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1600; bp.Q.value = .9; env(g, t, .002, .35, .16); s.connect(bp); bp.connect(g); g.connect(master); g.connect(verbIn); }
+  function hat(t, v = 1) { const s = noiseSrc(t, .1), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type = 'highpass'; hp.frequency.value = 7500; env(g, t, .001, .12 * v, .045); s.connect(hp); hp.connect(g); g.connect(master); }
+  function bass(t, n, dur) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = f(n); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1300, t); lp.frequency.exponentialRampToValueAtTime(380, t + dur); env(g, t, .006, .2, dur); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05); }
+  function pad(t, notes, dur, cut) {
+    const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = cut;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.06, t + .7); g.gain.setValueAtTime(.06, t + dur - .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .6);
+    lp.connect(g); g.connect(master); g.connect(verbIn);
+    notes.forEach(n => [-7, 7].forEach(dc => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f(n); o.detune.value = dc; o.connect(lp); o.start(t); o.stop(t + dur + .7); }));
+  }
+  function pluck(t, n, v = 1) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f(n); lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + .25); env(g, t, .004, .11 * v, .26); o.connect(lp); lp.connect(g); g.connect(master); g.connect(delayIn); o.start(t); o.stop(t + .35); }
+  function bell(t, n, v = 1) { [1, 2.01, 3.98].forEach((m, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f(n) * m; env(g, t, .004, (.07 / (i + 1)) * v, 1.4 / (i + 1)); o.connect(g); g.connect(master); g.connect(verbIn); o.start(t); o.stop(t + 1.6); }); }
+  function schedule(s, t) {
+    const bar = Math.floor(s / 16) % 4, i = s % 16, E = energy;
+    if (E <= 0) return;
+    if (i === 0) pad(t, CH[bar], 16 * SPB, 500 + E * 650);
+    if (i % 2 === 0) { const ch = CH[bar]; pluck(t, ch[(i / 2) % ch.length] + 12, E >= 3 ? .9 : .55); }
+    if (E >= 2 && (i === 0 || i === 8 || (E >= 3 && (i === 4 || i === 12)))) kick(t);
+    if (E >= 3 && (i === 4 || i === 12)) clap(t);
+    if (E >= 2 && i % 4 === 2) hat(t);
+    if (E >= 4 && i % 2 === 1) hat(t, .45);
+    if (E >= 2 && [0, 3, 6, 8, 11, 14].includes(i)) bass(t, BASS[bar], SPB * 1.7);
+  }
+  function tick() { if (!ctx) return; while (nextT < ctx.currentTime + .14) { schedule(step, nextT); nextT += SPB; step++; } }
+  return {
+    get on() { return started && !muted; },
+    get muted() { return muted; },
+    start() {
+      if (!started) { if (!init()) return; started = true; nextT = ctx.currentTime + .08; timer = setInterval(tick, 25); }
+      ctx.resume(); this.applyVol();
+    },
+    applyVol() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(muted ? 0 : VOL, t + .4); },
+    toggle() { muted = !muted; if (muted) this.applyVol(); else this.start(); return muted; },
+    suspend() { ctx && ctx.suspend(); },
+    resume() { ctx && started && ctx.resume(); },
+    setEnergy(e) { energy = e; },
+    riser(dur) {
+      if (!ctx) return;
+      const t = ctx.currentTime + .02; const s = noiseSrc(t, dur), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(6000, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .05);
+      s.connect(bp); bp.connect(g); g.connect(master);
+      for (let k = 0; k < dur / .25; k++) { const tt = t + dur - (k * k * .02 + k * .05); if (tt > t) hat(tt, .6); }
+    },
+    impact() {
+      if (!ctx) return;
+      const t = ctx.currentTime + .02; kick(t, 1.3, .8); const s = noiseSrc(t, 2), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 2500; env(g, t, .002, .22, 1.6); s.connect(hp); hp.connect(g); g.connect(master); g.connect(verbIn);
+      [65, 69, 72, 77].forEach((n, i) => bell(t + i * .07, n, .9)); step = Math.ceil(step / 16) * 16; nextT = Math.max(nextT, t + .05);
+    },
+    sparkle() { if (!ctx) return; const t = ctx.currentTime + .02; [72, 76, 79, 84].forEach((n, i) => bell(t + i * .09, n, .7)); },
+    tap() { if (!ctx || muted) return; const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1800; env(g, t, .001, .03, .03); o.connect(g); g.connect(master); o.start(t); o.stop(t + .06); },
+  };
+})();
+
+/* ============================== slides ============================== */
+const S = [];
+const add = o => S.push(Object.assign({ dur: 7500, energy: 2 }, o));
+const firstName = D.name && D.name !== 'You' ? D.name : null;
+const topModel = (D.models || [])[0];
+const hours = T.activeHours || 0;
+const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? '分钟' : '小时';
+
+// 1. Cover
+add({
+  id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
+  <svg class="ring" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+  <text fill="${P.cream.ac}"><textPath href="#cp">antigravity wrapped ${YEAR} &#183; 你的 antigravity 年度回顾 &#183; antigravity wrapped ${YEAR} &#183;</textPath></text></svg>
+  ${shapes([{ k: 'flower', x: -18, y: 68, w: 56, c: P.cream.ac, t: 18 }, { k: 'circle', x: 72, y: 3, w: 32, c: '#6C4BFF', t: 12 }])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + '，这是属于你的' : '这是属于你的'}</div>
+    <div class="h1 a mt1" style="--d:.2s;font-size:13.5cqw">${YEAR}<br>Antigravity<br>年度回顾</div>
+    <div class="body a mt2" style="--d:.45s;max-width:78cqw">每一次会话、每一条提示词、每一次 Agent 自主构建，都凝聚成这一段年度故事。</div>
+    <div class="spacer"></div>
+    <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>开启回顾</button></div>
+    <div class="small a mt2" style="--d:.9s">打开声音体验更佳。完全基于本机 Antigravity 日志生成，零数据上传。</div>
+  </div>`
+});
+
+// 2. Intro
+add({
+  id: 'intro', theme: 'orange', dur: 6000, energy: 1, html: () => `
+  ${shapes([{ k: 'circle', x: 58, y: -6, w: 70, c: '#FF8E5E', t: 16 }, { k: 'star', x: -10, y: 70, w: 46, c: '#161412', t: 20, r: 60 }, { k: 'stripes', x: 68, y: 74, w: 34, c: '#FFF6EA', o: .5 }])}
+  <div class="content" style="justify-content:center">
+    <div class="h1 a" style="--d:.15s">${YEAR} 是你与 Antigravity 并肩作战的一年。</div>
+    <div class="h3 a mt3" style="--d:1.4s">你发号施令，Agent 落地交付。<br>一起来回看这一年的高光时刻。</div>
+  </div>`
+});
+
+// 3. First prompt
+if (D.firstPrompt) {
+  const fp = D.firstPrompt;
+  add({
+    id: 'first', theme: 'ink', dur: 8000, energy: 1, html: () => `
+    ${shapes([{ k: 'grid', x: 62, y: 6, w: 36, c: '#C8F43A', o: .5 }, { k: 'half', x: -8, y: 80, w: 56, c: '#E2653A', t: 15 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">故事的起点</div>
+      <div class="h2 a mt1" style="--d:.2s">${dateLong(fp.date)}，你在 ${YEAR} 年发出的第一条${D.coverage?.legacySessions ? '完整记录的' : ''}提示词：</div>
+      <div class="term a mt3" style="--d:.6s"><div class="top"><i></i><i></i><i></i></div><pre><span style="color:#E2653A">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
+      <div class="spacer"></div>
+      <div class="body a" style="--d:1.2s">${fp.project ? '在 <b>' + esc(fp.project) + '</b> 项目中。' : ''}之后发生的一切，都从这一行开始。</div>
+      ${D.coverage?.legacySessions && D.coverage?.firstDay ? `<div class="foot a" style="--d:1.6s">更早的使用记录始于 ${dateLong(D.coverage.firstDay)}（含 ${fmt(D.coverage.legacySessions)} 次早期旧格式会话）。</div>` : ''}
+    </div>`,
+    enter(el) {
+      const s = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text;
+      const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
+      setTimeout(() => {
+        this._t = setInterval(() => {
+          out.textContent = s.slice(0, ++i);
+          if (i >= s.length) clearInterval(this._t);
+        }, Math.max(18, Math.min(70, 1800 / Math.max(1, s.length))));
+      }, 900);
+    }
+  });
+}
+
+// 4. Days: twelve little wall calendars
+add({
+  id: 'days', theme: 'lime', dur: 8500, energy: 2, html: () => {
+    const vals = Object.values(D.heat || {}).sort((a, b) => a - b);
+    const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
+    const q1 = q(.25), q2 = q(.5), q3 = q(.8);
+    const col = v => !v ? 'rgba(22,20,18,.09)' : v <= q1 ? 'rgba(108,75,255,.35)' : v <= q2 ? 'rgba(108,75,255,.62)' : v <= q3 ? '#6C4BFF' : '#161412';
+    const months = MONTHS.map((mn, m) => {
+      const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < first.getDay(); i++) cells.push('<i style="visibility:hidden"></i>');
+      for (let d = 1; d <= days; d++) {
+        const k = `${YEAR}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        cells.push(`<i style="background:${col((D.heat || {})[k] || 0)};--d:${(0.5 + m * 0.1 + d * 0.005).toFixed(3)}s"></i>`);
+      }
+      return `<div class="mon"><div class="mn">${mn}</div><div class="cal">${cells.join('')}</div></div>`;
+    }).join('');
+    return `<div class="content">
+      <div class="kicker a" style="--d:.1s">日积月累</div>
+      <div class="h1 a mt1" style="--d:.2s">今年你有 <span style="color:#6C4BFF">${fmt(T.activeDays)}</span> 天打开了 Antigravity。</div>
+      <div class="months mt3">${months}</div>
+      <div class="spacer"></div>
+      ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">最长连续打卡：${fmt(T.longestStreak)} 天${T.streakEnd ? '（截至 ' + dateLong(T.streakEnd) + '）' : ''}。</div>` : ''}
+    </div>`;
+  }
+});
+
+// 5. Quiz
+{
+  const useHours = hours >= 5;
+  const actual = useHours ? hours : (T.prompts || 0);
+  const nice = n => { if (n < 10) return Math.max(1, Math.round(n)); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
+  let opts = [actual, nice(actual * 0.38), nice(actual * 2.6)];
+  if (new Set(opts).size < 3) opts = [actual, actual + 7, Math.max(1, Math.round(actual / 3))];
+  opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
+  add({
+    id: 'quiz', theme: 'violet', dur: 0, energy: 2, quiz: true, html: () => `
+    ${shapes([{ k: 'star', x: 72, y: 38, w: 30, c: '#C8F43A', t: 22, r: 90 }, { k: 'ring', x: -22, y: 34, w: 36, c: '#FF7AB8' }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">猜猜看</div>
+      <div class="h2 a mt1" style="--d:.2s">你觉得自己今年${useHours ? '在 Antigravity 上花了多少小时' : '一共发送了多少条提示词'}？</div>
+      <div class="spacer"></div>
+      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.5 + i * .15}s" data-right="${o.right}"><span>${fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
+      <div class="h3 mt2" id="quizMsg" style="min-height:8cqw"></div>
+    </div>`,
+    enter(el) {
+      el.querySelectorAll('.opt').forEach(b => {
+        b.classList.remove('right', 'wrong'); b.disabled = false; b.querySelector('.mark').textContent = '';
+        b.onclick = e => {
+          e.stopPropagation(); if (el.dataset.done) return; el.dataset.done = 1;
+          const ok = b.dataset.right === 'true';
+          el.querySelectorAll('.opt').forEach(x => {
+            if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
+            else x.classList.add('wrong');
+          });
+          el.querySelector('#quizMsg').textContent = ok ? '猜中了！你太了解自己了。' : '差一点，来看看真实数字吧。';
+          ok ? Music.sparkle() : Music.tap();
+          Player.resumeAfter(2400);
+        };
+      });
+      delete el.dataset.done; el.querySelector('#quizMsg').textContent = '';
+    }
+  });
+}
+
+// 6. Hours reveal
+add({
+  id: 'hours', theme: 'pink', dur: 8000, energy: 3, cue: 'impact', html: () => `
+  ${shapes([{ k: 'circle', x: 30, y: 26, w: 100, c: '#FF9ECB', t: 16 }, { k: 'star', x: 74, y: 13, w: 20, c: '#161412', r: 90 }])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">投入的时间</div>
+    <div class="spacer"></div>
+    <div class="h2 a" style="--d:.2s">你与 Antigravity 共度了</div>
+    <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(timeN))}cqw" data-count="${timeN}">0</div>
+    <div class="h2 a" style="--d:.5s">${timeU}。</div>
+    <div class="spacer"></div>
+    <div class="h3 a" style="--d:1.6s">相当于 ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' 个整天' : hours >= 8 ? Math.round(hours / 8) + ' 个完整工作日' : '一个扎实的新起点'}。</div>
+    ${T.agentHours > hours * 1.15 ? `<div class="body a mt2" style="--d:2.2s">而且因为你经常多任务并行，Antigravity 累计为你跑出了 <b>${fmt(T.agentHours)} 个 Agent 小时</b> 的工作量。</div>` : ''}
+  </div>`
+});
+
+// 7. Prompts and words (reply + thinking)
+{
+  const totalOutWords = (T.replyWords || 0) + (T.thinkingWords || 0);
+  const novels = totalOutWords / 80000;
+  const nBooks = Math.max(1, Math.min(36, Math.round(novels)));
+  const bookColors = ['#161412', '#E2653A', '#6C4BFF', '#FFF6EA', '#FF7AB8', '#C8F43A', '#0F3B2D'];
+  add({
+    id: 'words', theme: 'sky', dur: 8500, energy: 3, html: () => `
+    ${shapes([{ k: 'circle', x: -14, y: 42, w: 30, c: '#FFF6EA', o: .55 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">深度对话</div>
+      <div class="h1 a mt1" style="--d:.2s">你一共发出了 <span data-count="${T.prompts}">0</span> 条提示词。</div>
+      <div class="h2 a mt2" style="--d:1.1s">Antigravity 写下了 ${short(T.replyWords)} 字${T.thinkingWords ? `，并深度思考了 ${short(T.thinkingWords)} 字` : ''}。</div>
+      <div class="spacer"></div>
+      <div class="books">${Array.from({ length: nBooks }, (_, i) => `<i style="height:${(nBooks > 18 ? 12 : 18) + (i * 37) % (nBooks > 18 ? 8 : 14)}cqw;background:${bookColors[i % bookColors.length]};--d:${(1.7 + i * 0.06).toFixed(2)}s"></i>`).join('')}</div>
+      <div class="h3 a mt2" style="--d:2.4s">${novels >= 1 ? `大约相当于 ${fmt(Math.round(novels))} 部长篇小说的字数。` : `整整 ${fmt(totalOutWords)} 字，全为你量身打造。`}</div>
+    </div>`
+  });
+}
+
+// 8-9. Top model
+if (topModel) {
+  add({
+    id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
+    ${shapes([{ k: 'ring', x: 10, y: 30, w: 80, c: '#FF7AB8', t: 8, o: .6 }, { k: 'ring', x: 24, y: 38, w: 52, c: '#6C4BFF', t: 10, o: .8 }])}
+    <div class="content" style="justify-content:center;text-align:center">
+      <div class="h2 a" style="--d:.1s">今年你用过的所有模型里，</div>
+      <div class="h2 a mt2" style="--d:1.2s;color:#FF7AB8">有一个是你的绝对主力。</div>
+    </div>`
+  });
+  const others = D.models.slice(1, 5);
+  const maxShare = D.models[0].share || 1;
+  const words = topModel.name.trim().split(/\s+/);
+  const lines = words.length <= 2
+    ? words
+    : words.length === 3
+      ? [`${words[0]} ${words[1]}`, words[2]]
+      : [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')];
+  const longestLine = lines.reduce((a, w) => (w.length > a.length ? w : a), '');
+  const titleSz = bigSize(longestLine, lines.length > 1 ? 26 : 34);
+  add({
+    id: 'model', theme: 'sun', dur: 9000, energy: 4, cue: 'impact', html: () => `
+    ${shapes([{ k: 'star', x: 46, y: 4, w: 66, c: '#FFFFFF', t: 26, r: 120, o: .55 }, { k: 'circle', x: -16, y: 44, w: 34, c: '#6C4BFF' }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">年度主力模型</div>
+      <div class="big pop" style="--d:.25s;font-size:${titleSz}cqw;margin-top:3cqw;line-height:.9">${lines.map(esc).join('<br>')}</div>
+      <div class="h3 a mt2" style="--d:.8s">${pct(topModel.share)} 的轮次（${fmt(topModel.msgs)} 轮${topModel.tokens ? ' · ' + short(topModel.tokens) + ' tokens' : ''}）都由 ${esc(topModel.name)} 驱动。</div>
+      <div class="spacer"></div>
+      ${others.length ? `<div class="kicker a" style="--d:1.3s">你的其他常用模型</div>
+      <div class="sbars mt2">${others.map((m, i) => `<div class="sbar a" style="--d:${1.4 + i * .14}s"><div class="head"><span class="lab">${i + 2}. ${esc(m.name)}</span><span class="val">${pct(m.share)}</span></div><div class="track" style="background:rgba(22,20,18,.12)"><span class="fill" data-w="${Math.max(4, m.share / maxShare * 100)}" style="background:#161412"></span></div></div>`).join('')}</div>` : ''}
+      ${(D.coverage?.modelCoverage ?? 1) < 0.9 ? `<div class="foot a" style="--d:1.9s">共有 ${pct(D.coverage.modelCoverage)} 的轮次记录了模型名称（${fmt(D.coverage.unattributedTurns)} 轮早期日志未包含模型字段）。</div>` : ''}
+    </div>`
+  });
+}
+
+// 10. Top projects
+if ((D.projects || []).length >= 1) {
+  const [p1, ...rest] = D.projects;
+  add({
+    id: 'projects', theme: 'cream', dur: 8500, energy: 3, html: () => `
+    ${shapes([{ k: 'flower', x: 66, y: -6, w: 44, c: '#E2653A', t: 20 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">最常驻的工作区</div>
+      <div class="h2 a mt1" style="--d:.2s">你反复打磨的核心项目。</div>
+      <div class="hero1 a mt3" style="--d:.5s;background:#161412;color:#F3EEE3">
+        <div class="disc" style="background:#E2653A;color:#161412">1</div>
+        <div style="min-width:0"><div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p1.name)}</div><div class="small" style="opacity:.8">${fmt(p1.hours)} 小时 &#183; ${fmt(p1.sessions)} 次会话</div></div>
+      </div>
+      ${rest.length ? `<div class="rank">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i * .15}s"><span class="n">${i + 2}</span><span class="t"><b>${esc(p.name)}</b><small>${fmt(p.hours)} 小时 &#183; ${fmt(p.prompts)} 条提示词</small></span></div>`).join('')}</div>` : ''}
+    </div>`
+  });
+}
+
+// 11. Agentic Flow (Antigravity-specific highlight)
+if (T.artifacts || T.planModeExits || T.browserActions || T.subagents || D.longestChat) {
+  const lc = D.longestChat;
+  add({
+    id: 'agentic', theme: 'cream', dur: 9000, energy: 3, html: () => `
+    ${shapes([{ k: 'circle', x: 66, y: 16, w: 42, c: '#6C4BFF', t: 18 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Agent 自主工作流</div>
+      <div class="h2 a mt1" style="--d:.2s">不只是聊天，而是自主执行。</div>
+      <div class="tiles mt3">
+        ${T.planModeExits ? `<div class="tile pop" style="--d:.7s;background:#161412;color:#FFF6EA"><b data-count="${T.planModeExits}">0</b><span>次计划模式落地</span></div>` : ''}
+        ${T.artifacts ? `<div class="tile pop" style="--d:.85s;background:#E2653A;color:#161412"><b data-count="${T.artifacts}">0</b><span>份产出物 (Artifacts)</span></div>` : ''}
+        ${T.browserActions ? `<div class="tile pop" style="--d:1s;background:#6C4BFF;color:#FFF8EE"><b data-count="${T.browserActions}">0</b><span>步实时浏览器操控</span></div>` : ''}
+        ${T.subagents ? `<div class="tile pop" style="--d:1.15s;background:#C8F43A;color:#161412"><b data-count="${T.subagents}">0</b><span>次子代理派发调度</span></div>` : ''}
+      </div>
+      <div class="spacer"></div>
+      ${lc ? `<div class="h3 a" style="--d:1.7s">最深的一次会话《${esc(lc.title)}》共执行了 ${fmt(lc.steps)} 个 Agent 步骤。</div>` : ''}
+    </div>`
+  });
+}
+
+// 12. Skills on repeat (or slash commands)
+{
+  const list = (D.skills || []).length ? D.skills : (D.slash || []);
+  if (list.length) {
+    add({
+      id: 'skills', theme: 'forest', dur: 8500, energy: 3, html: () => `
+      ${shapes([{ k: 'stripes', x: 64, y: 4, w: 40, c: '#FFC53D', o: .7, r: -10 }, { k: 'circle', x: -20, y: 80, w: 48, c: '#A3F0C4', o: .25 }])}
+      <div class="content">
+        <div class="kicker a" style="--d:.1s">单曲循环</div>
+        <div class="h2 a mt1" style="--d:.2s">你调用最多的 ${(D.skills || []).length ? 'Skills' : '斜杠命令'}。</div>
+        <div class="rank mt3">${list.slice(0, 5).map((s, i) => `<div class="row slideL" style="--d:${.5 + i * .18}s"><span class="n" style="color:#FFC53D">${i + 1}</span><span class="t"><b>${(D.skills || []).length ? '' : '/'}${esc(s.name)}</b><small>累计触发 ${fmt(s.count)} 次</small></span></div>`).join('')}</div>
+        <div class="spacer"></div>
+        <div class="body a" style="--d:1.8s">${esc(list[0].name)} 是你 ${YEAR} 年的年度主打歌。</div>
+      </div>`
+    });
+  }
+}
+
+// 13. Tools
+if ((D.tools || []).length) {
+  const tl = D.tools.slice(0, 6); const max = tl[0].count || 1;
+  const topMcp = (D.mcp || [])[0];
+  add({
+    id: 'tools', theme: 'ink', dur: 8000, energy: 3, html: () => `
+    ${shapes([{ k: 'half', x: 66, y: -10, w: 46, c: '#6C4BFF', t: 14, o: .8 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Antigravity 工具箱</div>
+      <div class="h2 a mt1" style="--d:.2s">最趁手的工具是 <span style="color:#C8F43A">${esc(zhTool(tl[0].name))}</span>。</div>
+      <div class="big a" style="--d:.5s;font-size:${bigSize(fmt(tl[0].count), 30)}cqw;margin-top:3cqw" data-count="${tl[0].count}">0</div>
+      <div class="small a" style="--d:.6s">次工具调用${topMcp ? ` &#183; 最常用 MCP：${esc(topMcp.name)}（${fmt(topMcp.count)} 次）` : ''}</div>
+      <div class="spacer"></div>
+      <div class="sbars mt2">${tl.map((t, i) => `<div class="sbar a" style="--d:${.9 + i * .11}s"><div class="head"><span class="lab">${esc(zhTool(t.name))}</span><span class="val">${short(t.count)}</span></div><div class="track" style="background:rgba(255,255,255,.1)"><span class="fill" data-w="${Math.max(3, t.count / max * 100)}" style="background:${i ? '#F3EEE3' : '#C8F43A'}"></span></div></div>`).join('')}</div>
+    </div>`
+  });
+}
+
+// 14. Use cases ("genres")
+if ((D.useCases || []).length) {
+  const uc = D.useCases.filter(u => u.name !== 'Everything else').slice(0, 6);
+  const list = uc.length ? uc : D.useCases.slice(0, 6);
+  const top1 = list[0];
+  const cols = ['#161412', '#6C4BFF', '#E2653A', '#FFF6EA', '#0F3B2D', '#55C6F5'];
+  const fg = ['#FF7AB8', '#FFF8EE', '#161412', '#161412', '#A3F0C4', '#161412'];
+  const W = 84, H = 92; let circles = [];
+  const tot = list.reduce((a, u) => a + u.share, 0) || 1;
+  for (let scale = 1.0; scale > .3; scale -= .05) {
+    circles = []; let ok = true;
+    list.forEach((u, i) => {
+      if (!ok) return;
+      const r = Math.max(8.5, Math.sqrt(u.share / tot) * 46 * scale);
+      let best = null;
+      for (let a = 0; a < 6000 && !best; a++) {
+        const ang = a * .23, rad = a * .012;
+        const x = W / 2 + Math.cos(ang) * rad, y = H / 2 + Math.sin(ang) * rad;
+        if (x - r < 0 || x + r > W || y - r < 0 || y + r > H) continue;
+        if (circles.every(c => Math.hypot(c.x - x, c.y - y) >= c.r + r + 1)) best = { x, y, r };
+      }
+      if (best) circles.push({ ...best, u, i }); else ok = false;
+    });
+    if (ok) break;
+  }
+  add({
+    id: 'usecases', theme: 'pink', dur: 8500, energy: 3, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">你的任务流派</div>
+      <div class="h2 a mt1" style="--d:.2s">你把 Antigravity 用在了 ${fmt(D.useCases.length)} 类工作上，头号场景：${esc(zhCase(top1.name))}。</div>
+      <div style="position:relative;width:${W}cqw;height:${H}cqw;margin-top:4cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i * .15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2 * c.r}cqw;height:${2 * c.r}cqw;border-radius:50%;background:${cols[c.i % cols.length]};color:${fg[c.i % fg.length]};display:grid;place-items:center;text-align:center;padding:1.5cqw"><div><div style="font-weight:800;font-size:${Math.max(3, c.r / 3.2)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:700;font-size:${Math.max(2.4, c.r / 6.5)}cqw;line-height:1.15;margin-top:.6cqw">${esc(zhCase(c.u.name))}</div></div></div>`).join('')}</div>
+    </div>`
+  });
+}
+
+// 15. Languages
+if ((D.langs || []).length) {
+  const L = D.langs.slice(0, 6);
+  const lc = ['#E2653A', '#6C4BFF', '#161412', '#FF7AB8', '#0F3B2D', '#FFC53D'];
+  add({
+    id: 'langs', theme: 'sky', dur: 7000, energy: 2, html: () => `
+    ${shapes([{ k: 'grid', x: 66, y: 70, w: 34, c: '#161412', o: .5 }, { k: 'star', x: -10, y: -4, w: 34, c: '#FFF6EA', r: 90 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">编程语言</div>
+      <div class="h1 a mt1" style="--d:.2s">你的年度首选语言是 ${esc(L[0].name)}。</div>
+      <div class="a mt3" style="--d:.7s;display:flex;height:14cqw;border-radius:4cqw;overflow:hidden">${L.map((l, i) => `<div style="flex:${l.share};background:${lc[i]}"></div>`).join('')}</div>
+      <div class="rank mt2">${L.map((l, i) => `<div class="row slideL" style="--d:${1 + i * .1}s"><span style="width:5cqw;height:5cqw;border-radius:50%;background:${lc[i]}"></span><span class="t"><b style="font-size:5cqw">${esc(l.name)}</b></span><span class="small" style="opacity:1">${pct(l.share)}</span></div>`).join('')}</div>
+    </div>`
+  });
+}
+
+// 16. Antigravity clock
+{
+  const H = D.clock?.hours || []; const mx = Math.max(1, ...H); const ph = D.clock?.peakHour ?? 12;
+  const wd = D.weekdays || []; const topDay = wd.length ? DAYS[wd.indexOf(Math.max(...wd))] : null;
+  const bars = H.map((v, h) => {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2; const r0 = 22, r1 = 22 + (v / mx) * 24;
+    return `<line x1="${50 + r0 * Math.cos(a)}" y1="${50 + r0 * Math.sin(a)}" x2="${50 + r1 * Math.cos(a)}" y2="${50 + r1 * Math.sin(a)}" stroke="${h === ph ? '#FF7AB8' : '#F3EEE3'}" stroke-width="3.4" stroke-linecap="round" class="pop" style="--d:${(.6 + h * .04).toFixed(2)}s;transform-origin:50px 50px"/>`;
+  }).join('');
+  add({
+    id: 'clock', theme: 'night', dur: 8000, energy: 2, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">你的 Antigravity 生物钟</div>
+      <div class="h1 a mt1" style="--d:.2s">你是一位<span style="color:#FF7AB8">${esc(D.clock?.label || '构建者')}</span>。</div>
+      <svg viewBox="0 0 100 100" class="mt2" style="width:78cqw;align-self:center;overflow:visible">${bars}
+        <text x="50" y="47" text-anchor="middle" fill="#F3EEE3" style="font:800 7px var(--display)">${esc(D.clock?.peakLabel || '')}</text>
+        <text x="50" y="56" text-anchor="middle" fill="#F3EEE3" opacity=".7" style="font:500 3.2px var(--mono)">最活跃时段</text>
+        ${[['00点', 50, 1.5], ['06点', 99, 51], ['12点', 50, 100], ['18点', 1, 51]].map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#F3EEE3" opacity=".55" style="font:500 3px var(--mono)">${t}</text>`).join('')}
+      </svg>
+      <div class="spacer"></div>
+      ${topDay ? `<div class="h3 a" style="--d:1.8s">每周最忙碌的一天：${topDay}。</div>` : ''}
+    </div>`
+  });
+}
+
+// 17. Biggest day
+if (D.biggestDay) {
+  const b = D.biggestDay, ls = D.longestSession;
+  const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes / 60)} 小时 ${ls.minutes % 60} 分钟` : `${ls.minutes} 分钟`) : null;
+  add({
+    id: 'bigday', theme: 'orange', dur: 8500, energy: 3, html: () => `
+    ${shapes([{ k: 'circle', x: 70, y: 58, w: 44, c: '#161412', t: 20 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">年度最高能的一天</div>
+      <div class="h1 a mt1" style="--d:.2s">${dateLong(b.date)} 火力全开。</div>
+      <div class="tiles mt3">
+        <div class="tile pop" style="--d:.7s;background:#161412;color:#FFF6EA"><b data-count="${b.prompts}">0</b><span>条提示词</span></div>
+        <div class="tile pop" style="--d:.85s;background:#FFF6EA;color:#161412"><b>${fmt(b.sessions)}</b><span>次会话</span></div>
+        ${b.agentHours ? `<div class="tile pop" style="--d:1s;background:#FFF6EA;color:#161412"><b>${b.agentHours}</b><span>Agent 工作小时${b.hours && b.agentHours > b.hours * 1.2 ? '（压缩在 ' + b.hours + ' 小时内）' : ''}</span></div>` : ''}
+        <div class="tile pop" style="--d:1.15s;background:#161412;color:#FFF6EA"><b>${DAYS[dt(b.date).getDay()]}</b><span>${dateLong(b.date)}</span></div>
+      </div>
+      <div class="spacer"></div>
+      ${lsTxt ? `<div class="h3 a" style="--d:1.8s">最长一次连续会话持续了 ${lsTxt}${ls.project ? '（项目：' + esc(ls.project) + '）' : ''}。</div>` : ''}
+    </div>`
+  });
+}
+
+// 17b. How you talked (interactive reminisce)
+{
+  const r = D.receipts || {};
+  const samples = r.samples || {};
+  const vibeCards = [
+    { k: 'swears',   v: r.swears || 0,   l: '吐槽与发泄',     bg: '#FF3D71', fg: '#FFF8EE', empty: '全年零脏话，情绪稳如泰山。', note: r.topSwear ? `高频词：“${r.topSwear.word}”（${r.topSwear.count} 次）` : '全程文明。' },
+    { k: 'please',   v: r.please || 0,   l: '次说“请/麻烦”', bg: '#C8F43A', fg: '#161412', empty: '零次客套，直奔主题。', note: r.please ? '礼貌已记录。' : '干脆直接。' },
+    { k: 'thanks',   v: r.thanks || 0,   l: '次说“谢谢”',     bg: '#55C6F5', fg: '#161412', empty: '零次道谢，纯干活派。', note: r.thanks ? '已入白名单。' : '只谈交付。' },
+    { k: 'sorry',    v: r.sorry || 0,    l: '次说“抱歉”', bg: '#FFC53D', fg: '#161412', empty: '从没向 AI 道过歉。', note: r.sorry ? '会向 AI 致歉。' : '绝不低头。' },
+    { k: 'pushback', v: r.pushback || 0, l: '次打回重做',     bg: '#6C4BFF', fg: '#FFF8EE', empty: '从没打回过。', note: '严格把关。' },
+    { k: 'wow',      v: r.wow || 0,      l: '次“完美/太棒了”', bg: '#161412', fg: '#F3EEE3', empty: '要求极高，没记录到夸奖。', note: '正向能量。' },
+  ];
+  const firstHit = vibeCards.find(c => c.v > 0 && samples[c.k]);
+  add({
+    id: 'vibe', theme: 'cream', dur: 11000, energy: 3, html: () => `
+    ${shapes([{ k: 'circle', x: 74, y: -6, w: 38, c: '#E2653A', o: .2 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">你的对话画风</div>
+      <div class="h2 a mt1" style="--d:.2s">${esc(r.vibeLabel || '你的风格')}</div>
+      <div class="small a mt1" style="--d:.35s;opacity:.85">${esc(r.vibeLine || '点击任意卡片回看原话。')}</div>
+      <div class="tiles mt2">${vibeCards.map((c, i) => `<button type="button" class="tile vibe-tile pop${firstHit && firstHit.k === c.k ? ' on' : ''}" data-cat="${c.k}" style="--d:${.45 + i * .12}s;background:${c.bg};color:${c.fg}"><b data-count="${c.v}">0</b><span>${esc(c.l)}</span><em>${esc(c.note)}</em></button>`).join('')}</div>
+      <div class="spacer"></div>
+      <div class="quote-box a mt2" style="--d:1.2s" id="vibeQuote">
+        <div class="qhead" id="vibeQHead">${firstHit ? esc(firstHit.l + (samples[firstHit.k]?.date ? ' · ' + dateLong(samples[firstHit.k].date) : '')) : '点击任意卡片回看原话'}</div>
+        <div class="qtxt" id="vibeQText">${firstHit ? `“${esc(samples[firstHit.k].text)}”` : '看看这些数字背后你真实说过的话。'}</div>
+      </div>
+    </div>`,
+    enter(el) {
+      const qh = el.querySelector('#vibeQHead'), qt = el.querySelector('#vibeQText');
+      const btns = [...el.querySelectorAll('.vibe-tile')];
+      btns.forEach(b => {
+        b.onclick = e => {
+          e.stopPropagation();
+          btns.forEach(x => x.classList.toggle('on', x === b));
+          const k = b.dataset.cat;
+          const card = vibeCards.find(c => c.k === k);
+          const s = samples[k];
+          if (s && s.text) {
+            qh.textContent = `${card.l}${s.date ? ' · ' + dateLong(s.date) : ''}`;
+            qt.textContent = `“${s.text}”`;
+          } else {
+            qh.textContent = card ? card.l : '说明';
+            qt.textContent = card ? card.empty : '';
+          }
+          Music.tap();
+          Player.bumpTimer(7000);
+        };
+      });
+    }
+  });
+}
+
+// 18. The receipts
+{
+  const r = D.receipts || {};
+  const candidates = [
+    { v: T.commits, l: '次一起提交的 Git Commit', q: '稳步交付。' },
+    { v: T.linesWritten, l: '行写入的代码与文本', q: '字字落地。' },
+    { v: T.pushes, l: '次 Git Push 推送', q: '直奔上线。' },
+    { v: r.interrupts, l: '次中途按下停止', q: '你很清楚自己要什么。' },
+    { v: r.questions, l: '个你提出的问题', q: '好奇心拉满。' },
+    { v: T.toolErrors, l: '次一起跨过的工具报错', q: '挡不住前进的步伐。' },
+    { v: T.webSearches, l: '次帮你跑过的联网搜索', q: '随时查证文档。' },
+    { v: T.filesTouched, l: '个编辑过的文件', q: '踏遍整个代码库。' },
+    { v: r.allCaps, l: '条全大写提示词', q: '气场全开。' },
+  ];
+  const nonZero = candidates.filter(x => (x.v || 0) > 0);
+  const tiles = (nonZero.length >= 4 ? nonZero : candidates).slice(0, 6);
+  const tc = [['#161412', '#C8F43A'], ['#FFF6EA', '#161412'], ['#E2653A', '#161412'], ['#FF7AB8', '#161412'], ['#161412', '#FFF6EA'], ['#55C6F5', '#161412']];
+  add({
+    id: 'receipts', theme: 'violet', dur: 10000, energy: 3, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">年度账单细节</div>
+      <div class="h2 a mt1" style="--d:.2s">这些小细节，我们也帮你记下来了。</div>
+      <div class="tiles mt2" style="flex:1;grid-auto-rows:1fr">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.5 + i * .2}s;background:${tc[i][0]};color:${tc[i][1]};min-height:0"><b data-count="${t.v || 0}" style="font-size:${(t.v || 0) > 99999 ? 7.4 : 9.5}cqw">0</b><span>${esc(t.l)}</span><em>${esc(t.q)}</em></div>`).join('')}</div>
+    </div>`
+  });
+}
+
+// 18b. Token consumption
+if ((T.tokens || 0) > 0) {
+  const tot = T.tokens || 1;
+  const tIn = T.input || 0, tCache = T.cacheRead || 0, tOut = T.output || 0;
+  const cacheHitPct = tIn + tCache > 0 ? Math.round((tCache / (tIn + tCache)) * 100) : 0;
+  const trackedSess = T.sessionsWithTokens || T.sessions || 1;
+  const avgPerSess = Math.round(tot / Math.max(1, trackedSess));
+  const fIn = tIn > 0 ? Math.max(4, (tIn / tot) * 100) : 0;
+  const fCache = tCache > 0 ? Math.max(4, (tCache / tot) * 100) : 0;
+  const fOut = tOut > 0 ? Math.max(4, (tOut / tot) * 100) : 0;
+  const ttm = D.topTokenModel;
+  const tokPartial = (D.coverage?.tokenCoverage ?? 1) < 0.9;
+  add({
+    id: 'tokens', theme: 'forest', dur: 9500, energy: 4, cue: 'impact', html: () => `
+    ${shapes([{ k: 'circle', x: 64, y: -6, w: 48, c: '#FFC53D', o: .18, t: 18 }, { k: 'grid', x: -8, y: 74, w: 36, c: '#A3F0C4', o: .25 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">Token 消耗总览</div>
+      <div class="big a mt1" style="--d:.25s;color:#FFC53D;font-size:${bigSize(short(tot), 26)}cqw">${short(tot)}</div>
+      <div class="h3 a mt1" style="--d:.45s">总计处理 Token，横跨 ${fmt(T.replies)} 轮模型交互。</div>
+      <div class="tokbar a mt2" style="--d:.7s">
+        ${fIn ? `<i style="flex:${fIn};background:#FFC53D" title="输入"></i>` : ''}
+        ${fCache ? `<i style="flex:${fCache};background:#A3F0C4" title="缓存命中"></i>` : ''}
+        ${fOut ? `<i style="flex:${fOut};background:#FF7AB8" title="输出"></i>` : ''}
+      </div>
+      <div class="tiles mt2">
+        <div class="tile pop" style="--d:.9s;background:#161412;color:#FFC53D;min-height:24cqw"><b>${short(tIn)}</b><span>新输入 Token</span><em>提示词与上下文</em></div>
+        <div class="tile pop" style="--d:1.05s;background:#A3F0C4;color:#161412;min-height:24cqw"><b>${short(tCache)}</b><span>缓存读取 Token</span><em>${cacheHitPct}% 缓存命中率</em></div>
+        <div class="tile pop" style="--d:1.2s;background:#FF7AB8;color:#161412;min-height:24cqw"><b>${short(tOut)}</b><span>输出 Token</span><em>代码、回复与思考</em></div>
+        <div class="tile pop" style="--d:1.35s;background:#FFF6EA;color:#161412;min-height:24cqw"><b>${short(avgPerSess)}</b><span>场均 Token</span><em>基于 ${fmt(trackedSess)} 次${T.sessionsWithTokens && T.sessionsWithTokens < T.sessions ? '已记录' : ''}会话</em></div>
+      </div>
+      <div class="spacer"></div>
+      ${ttm ? `<div class="body a" style="--d:1.7s">最大 Token 消耗模型：<b>${esc(ttm.name)}</b>（${short(ttm.tokens)} tokens · 占 ${pct(ttm.share)}）。</div>` : ''}
+      ${tokPartial ? `<div class="foot a" style="--d:1.9s">共有 ${pct(D.coverage.tokenCoverage)} 的轮次记录了 Token 遥测${D.coverage.tokenFirstDay ? '（始于 ' + dateLong(D.coverage.tokenFirstDay) + '）' : ''}，更早轮次未记录。</div>` : ''}
+    </div>`
+  });
+}
+
+// 19. Value
+if ((D.value?.usd || 0) > 0) {
+  add({
+    id: 'value', theme: 'ink', dur: 9000, energy: 4, cue: 'impact', html: () => `
+    ${shapes([{ k: 'star', x: 58, y: 54, w: 46, c: '#FFC53D', t: 30, r: 180, o: .9 }, { k: 'circle', x: -14, y: 60, w: 30, c: '#E2653A' }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">省下的 API 账单</div>
+      <div class="h2 a mt1" style="--d:.2s">按公开 API 刊例价折算，你今年的 Antigravity 用量价值</div>
+      <div class="big a" style="--d:.5s;color:#FFC53D;font-size:${D.value.usd >= 100000 ? 19 : 23}cqw;margin-top:3cqw">$<span data-count="${D.value.usd}">0</span></div>
+      <div class="h3 a mt2" style="--d:1.3s">折合每个${D.coverage?.tokenCoverage < 0.9 ? '记录了 Token 的活跃日' : '活跃日'}约 $${fmt(D.value.perActiveDay)}，总计 ${short(T.tokens)} tokens。</div>
+      <div class="spacer"></div>
+      <div class="foot a" style="--d:1.8s">${D.coverage?.tokenCoverage < 0.9
+        ? `统计覆盖了 ${pct(D.coverage.tokenCoverage)} 带有 Token 遥测的轮次${D.coverage.tokenFirstDay ? '（自 ' + dateLong(D.coverage.tokenFirstDay) + ' 起）' : ''}，未含更早无计数轮次。`
+        : `估算方式：按各模型系列的公开 API 刊例单价乘以你的 Token 消耗。若使用订阅套餐或额度，这并非实际支出。`}</div>
+    </div>`
+  });
+}
+
+// 19b. Itemized market API billing breakdown
+if ((D.apiCosts || []).length > 0 && (D.value?.usd || 0) > 0) {
+  const ac = D.apiCosts.slice(0, 5);
+  const maxUsd = Math.max(0.01, ac[0]?.usd || 1);
+  add({
+    id: 'api-bill', theme: 'cream', dur: 10000, energy: 4, html: () => `
+    ${shapes([{ k: 'stripes', x: 68, y: -4, w: 34, c: '#E2653A', o: .25 }])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">市场 API 费用明细</div>
+      <div class="h2 a mt1" style="--d:.2s">如果按量付费调用 API，各模型分别要花多少。</div>
+      <div class="inv-list mt2">${ac.map((m, i) => `<div class="inv-row a" style="--d:${.5 + i * .13}s">
+        <div class="inv-top"><b>${esc(m.name)}</b><span>${fmtUsd(m.usd)}</span></div>
+        <div class="inv-meta">${short(m.tokens)} tok &#183; 输入 $${m.rates.input} / 输出 $${m.rates.output} 每百万</div>
+        <div class="inv-track"><span class="inv-fill" data-w="${Math.max(3, (m.usd / maxUsd) * 100)}" style="background:${i ? '#161412' : '#E2653A'}"></span></div>
+      </div>`).join('')}</div>
+      <div class="spacer"></div>
+      <div class="inv-total a mt2" style="--d:1.3s">
+        <div><div class="small" style="opacity:.7">按量付费总计</div><div class="h2" style="color:#FFC53D">$${fmt(D.value.usd)}</div></div>
+        ${D.value.cacheSavedUsd ? `<div style="text-align:right"><div class="small" style="opacity:.7">缓存为你省下</div><div class="h3" style="color:#A3F0C4">~$${fmt(D.value.cacheSavedUsd)}</div></div>` : ''}
+      </div>
+      <div class="foot a" style="--d:1.6s">按各模型输入、输出与缓存读取 Token 乘以市场每百万 Token 价格明细估算。</div>
+    </div>`
+  });
+}
+
+// 20. Top percent
+if (D.value?.topPct != null) {
+  const tp = D.value.topPct; const lit = Math.max(1, Math.round(tp * 10));
+  add({
+    id: 'toppct', theme: 'violet', dur: 9000, energy: 4, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">你的段位</div>
+      <div class="h2 a mt1" style="--d:.2s">你跻身 AI Agent 重度用户的</div>
+      <div class="big pop" style="--d:.4s;color:#C8F43A;font-size:28cqw">前 ${tp}%</div>
+      <div class="h2 a" style="--d:.7s">硬核行列。</div>
+      <div class="dots mt3 a" style="--d:1s">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>
+      <div class="spacer"></div>
+      <div class="foot a" style="--d:1.6s">${D.coverage?.tokenCoverage < 0.9
+        ? `基于你的 ${fmt(Math.round(D.coverage.effectiveTokenDays || 1))} 个有效 Token 活跃日（日均约 $${fmt(D.value.perActiveDay)}）与典型 AI 编程 Agent 开发者消耗（均值约 $13/天）估算。每个点代表千分之一。`
+        : `基于你的日均 Token 强度与典型 AI 编程 Agent 开发者消耗（均值约 $13/天，90% 开发者低于 $30/天）估算。每个点代表千分之一。`}</div>
+    </div>`
+  });
+}
+
+// 21-22. Personality
+{
+  const p = D.personality || {};
+  add({
+    id: 'persona-tease', theme: 'night', dur: 4200, energy: 2, cue: 'riser', html: () => `
+    ${shapes([{ k: 'flower', x: -20, y: 56, w: 80, c: '#6C4BFF', t: 10, o: .7 }, { k: 'flower', x: 46, y: -10, w: 70, c: '#FF7AB8', t: 12, o: .6 }])}
+    <div class="content" style="justify-content:center">
+      <div class="h2 a" style="--d:.1s">还有最后一件事。</div>
+      <div class="h1 a mt2" style="--d:1.1s">我们算出了你的 Antigravity 专属人格。</div>
+    </div>`
+  });
+  const c1 = p.colors?.[0] || '#6C4BFF', c2 = p.colors?.[1] || '#FF7AB8';
+  add({
+    id: 'persona', theme: 'ink', dur: 11000, energy: 4, cue: 'impact', bg: c1, html: () => `
+    <div class="aura"><i style="width:90cqw;height:90cqw;left:-20cqw;top:-10cqw;background:${c1}"></i><i style="width:80cqw;height:80cqw;right:-25cqw;top:40cqh;background:${c2};animation-delay:-3s"></i><i style="width:60cqw;height:60cqw;left:10cqw;bottom:-20cqw;background:#161412;opacity:.6;animation-delay:-6s"></i></div>
+    <div class="content" style="color:#fff;text-shadow:0 .4cqw 2cqw rgba(0,0,0,.25)">
+      <div class="kicker a" style="--d:.1s">你的 Antigravity 人格</div>
+      <div class="h1 pop mt1" style="--d:.3s;font-size:13cqw">${esc(p.name || '架构造物主')}</div>
+      <div class="h3 a mt2" style="--d:.8s">${esc(p.tagline || '')}</div>
+      <div class="code mt3">${(p.legend || []).map((l, i) => `<div class="pop" style="--d:${1.2 + i * .15}s"><b>${l.letter}</b><small>${esc(l.word)}</small></div>`).join('')}</div>
+      <div class="body a mt3" style="--d:1.9s">${esc(p.desc || '')}</div>
+      <div class="spacer"></div>
+      ${(p.traits || []).length ? `<div class="traits">${p.traits.slice(0, 4).map((t, i) => `<div class="trait a" style="--d:${2.1 + i * .15}s"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}%</span></div>`).join('')}</div>` : ''}
+      ${p.runnerUp ? `<div class="small a mt2" style="--d:2.8s;opacity:.9">第二接近人格：${esc(p.runnerUp)}</div>` : ''}
+    </div>`
+  });
+}
+
+// 23. Summary share card
+add({
+  id: 'summary', theme: 'ink', dur: 0, energy: 1, html: () => `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s;text-align:center">你的 ${YEAR} Antigravity 年度回顾</div>
+    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Antigravity 年度回顾分享卡">
+    <div class="swatches" id="swatches"></div>
+    <div class="actions"><button id="saveBtn">保存图片</button><button class="ghost" id="shareBtn">分享</button><button class="ghost" id="replayBtn">再看一遍</button></div>
+    ${D.coverage?.legacySessions > 0 && D.coverage?.transcriptFirstDay ? `<div class="foot" style="text-align:center;margin-top:2cqw">日历已包含 ${fmt(D.coverage.legacySessions)} 次早期旧格式会话；详细提示词与 Token 统计始于 ${dateLong(D.coverage.transcriptFirstDay)}。</div>` : ''}
+    <div class="unofficial">非官方社区项目，与 Google 或 Spotify 无关。</div>
+  </div>`,
+  enter(el) { Card.mount(el); }
+});
+
+/* ============================== share card (canvas, 1080x1920) ============================== */
+const Card = (() => {
+  const THEMES = [
+    { name: 'orange', bg: '#E2653A', fg: '#161412', panel: '#161412', pfg: '#FFF6EA', ac: '#FFF6EA' },
+    { name: 'violet', bg: '#6C4BFF', fg: '#FFF8EE', panel: '#C8F43A', pfg: '#161412', ac: '#C8F43A' },
+    { name: 'ink',    bg: '#161412', fg: '#F3EEE3', panel: '#E2653A', pfg: '#161412', ac: '#FFC53D' },
+    { name: 'pink',   bg: '#FF7AB8', fg: '#161412', panel: '#161412', pfg: '#FF7AB8', ac: '#161412' },
+  ];
+  let theme = 0, blob = null;
+
+  function drawEmblem(x, cx, cy, size, color) {
+    x.save();
+    x.translate(cx, cy);
+    // orbit ring
+    x.save();
+    x.rotate(-28 * Math.PI / 180);
+    x.strokeStyle = color;
+    x.lineWidth = size * 0.1;
+    x.beginPath();
+    x.ellipse(0, 0, size * 0.65, size * 0.27, 0, 0, Math.PI * 2);
+    x.stroke();
+    x.restore();
+    // 4-point spark
+    const R = size * 0.52, r = size * 0.16;
+    x.fillStyle = color;
+    x.beginPath();
+    x.moveTo(0, -R); x.lineTo(r, -r); x.lineTo(R, 0); x.lineTo(r, r);
+    x.lineTo(0, R); x.lineTo(-r, r); x.lineTo(-R, 0); x.lineTo(-r, -r);
+    x.closePath();
+    x.fill();
+    x.restore();
+  }
+
+  async function draw() {
+    const th = THEMES[theme];
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    const x = c.getContext('2d');
+    try { await document.fonts.load('800 100px "Bricolage Grotesque"'); await document.fonts.load('700 30px "JetBrains Mono"'); } catch {}
+    const F = (w, s, fam = 'Bricolage Grotesque') => `${w} ${s}px "${fam}", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif`;
+    const M = (w, s) => `${w} ${s}px "JetBrains Mono", "PingFang SC", "Hiragino Sans GB", monospace`;
+    const fit = (txt, w, max, min, weight = 800) => {
+      let s = max; x.font = F(weight, s);
+      while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(weight, s); }
+      return s;
+    };
+    const ell = (txt, w) => {
+      if (x.measureText(txt).width <= w) return txt;
+      while (txt.length > 1 && x.measureText(txt + '...').width > w) txt = txt.slice(0, -1);
+      return txt + '...';
+    };
+    x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
+    // decorative shapes
+    x.fillStyle = th.panel; x.globalAlpha = .9; x.beginPath(); x.arc(980, 170, 230, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = th.ac; x.beginPath();
+    for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 70 + 16 * Math.sin(a * 6); x.lineTo(980 + r * Math.cos(a), 170 + r * Math.sin(a)); }
+    x.fill();
+    // header
+    x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(`ANTIGRAVITY 年度回顾 ${YEAR}`, 80, 120);
+    const nm = firstName ? `${firstName} 的这一年` : '我的这一年';
+    x.font = F(800, 88); x.fillText(ell(nm, 720), 80, 230);
+    x.font = F(800, 88); x.fillText('与 Antigravity 同行', 80, 326);
+    // personality panel
+    const p = D.personality || {};
+    x.fillStyle = th.panel; roundRect(x, 70, 380, 940, 330, 44); x.fill();
+    x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText('我的 ANTIGRAVITY 人格', 120, 450);
+    const ps = fit(p.name || '架构造物主', 840, 112, 56); x.font = F(800, ps); x.fillText(p.name || '架构造物主', 120, 450 + ps + 14);
+    {
+      const lg = (p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  ');
+      let fs = 32; x.font = M(700, fs);
+      while (fs > 18 && x.measureText(lg).width > 840) { fs -= 1; x.font = M(700, fs); }
+      x.fillText(lg, 120, 668);
+    }
+    // two columns (privacy-safe: no prompts, no project names, no chat titles)
+    const colY = 790;
+    const col = (title, items, cx) => {
+      x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(title, cx, colY);
+      items.slice(0, 3).forEach((it, i) => {
+        x.font = F(800, 38); x.fillText(`${i + 1}`, cx, colY + 78 + i * 74);
+        x.font = F(700, 34); x.fillText(ell(it, 420), cx + 40, colY + 78 + i * 74);
+      });
+    };
+    const genres = (D.useCases || []).filter(u => u.name !== 'Everything else').map(u => zhCase(u.name));
+    if ((D.models || []).length) col('常用模型 TOP 3', D.models.map(m => m.name), 80);
+    else col('核心场景 TOP 3', genres, 80);
+    const sk = (D.skills || []).length ? D.skills.map(s => s.name) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => zhTool(t.name));
+    if (sk.length) col((D.skills || []).length || (D.slash || []).length ? '常用 SKILLS' : '常用工具 TOP 3', sk, 560);
+    // stats grid
+    const stats = [
+      [fmt(timeN), `共度${timeU}`],
+      [fmt(T.prompts), '发出提示词'],
+      [fmt(T.activeDays), '活跃天数'],
+      D.value?.topPct != null ? [`前 ${D.value.topPct}%`, '重度 AGENT 用户'] : T.tokens ? [short(T.tokens), '处理 TOKENS'] : [fmt(T.sessions), '总会话数'],
+    ];
+    stats.forEach(([v, l], i) => {
+      const sx = 80 + (i % 2) * 480, sy = 1140 + Math.floor(i / 2) * 230;
+      x.fillStyle = th.fg; x.globalAlpha = .12; roundRect(x, sx - 10, sy - 10, 450, 200, 30); x.fill(); x.globalAlpha = 1;
+      const vs = fit(v, 400, 88, 44); x.font = F(800, vs); x.fillText(v, sx + 24, sy + 100);
+      x.font = M(700, 26); x.fillText(l, sx + 24, sy + 160);
+    });
+    // top genre
+    const g = (D.useCases || []).find(u => u.name !== 'Everything else');
+    x.fillStyle = th.fg; x.font = M(700, 26); x.fillText('年度头号场景', 80, 1655);
+    x.font = F(800, 52); x.fillText(ell(g ? zhCase(g.name) : '开发构建', 920), 80, 1718);
+    // footer
+    x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
+    drawEmblem(x, 110, 1835, 52, th.fg);
+    x.fillStyle = th.fg; x.font = M(700, 26); x.fillText('ANTIGRAVITY 年度回顾', 165, 1844);
+    x.textAlign = 'right'; x.font = M(700, 24); x.fillText('/antigravity-wrapped', 1000, 1844); x.textAlign = 'left';
+    return c;
+  }
+  function roundRect(x, X, Y, w, h, r) {
+    x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r);
+    x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r);
+    x.arcTo(X, Y, X + w, Y, r); x.closePath();
+  }
+  async function render(el) {
+    const c = await draw();
+    blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const img = el.querySelector('#cardImg');
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+  }
+  return {
+    mount(el) {
+      const sw = el.querySelector('#swatches');
+      sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} theme"></button>`).join('');
+      sw.querySelectorAll('button').forEach(b => b.onclick = e => {
+        e.stopPropagation(); theme = +b.dataset.i;
+        sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b));
+        render(el); Music.tap();
+      });
+      el.querySelector('#saveBtn').onclick = e => {
+        e.stopPropagation(); if (!blob) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `antigravity-wrapped-${YEAR}.png`; a.click();
+      };
+      el.querySelector('#shareBtn').onclick = async e => {
+        e.stopPropagation(); if (!blob) return;
+        const file = new File([blob], `antigravity-wrapped-${YEAR}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: `My ${YEAR} Antigravity Wrapped`, text: `My ${YEAR} Antigravity Wrapped` }); } catch {}
+        } else { el.querySelector('#saveBtn').click(); }
+      };
+      el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
+      render(el);
+    }
+  };
+})();
+
+/* ============================== player ============================== */
+const Player = (() => {
+  const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars');
+  let idx = 0, t0 = 0, elapsed = 0, paused = false, raf = 0, holdTimer = 0, held = false, started = false, waitUntil = 0;
+  host.innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}">${s.html()}</section>`).join('');
+  barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
+  const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
+
+  function countUp(el) {
+    el.querySelectorAll('[data-count]').forEach(n => {
+      const to = +n.dataset.count || 0;
+      const delay = parseFloat(getComputedStyle(n).animationDelay) || parseFloat(getComputedStyle(n.closest('.a,.pop') || n).animationDelay) || 0;
+      const dur = 1400, st = performance.now() + delay * 1000; n.textContent = '0';
+      const step = now => {
+        const k = Math.min(1, Math.max(0, (now - st) / dur));
+        const e = 1 - Math.pow(1 - k, 4);
+        n.textContent = fmt(to * e);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  function fillBars(el) { el.querySelectorAll('[data-w]').forEach(f => { f.style.width = '0'; setTimeout(() => f.style.width = f.dataset.w + '%', 700); }); }
+
+  function show(i) {
+    idx = Math.max(0, Math.min(S.length - 1, i));
+    const s = S[idx], el = slides[idx];
+    slides.forEach((x, j) => { if (j !== idx) x.classList.remove('active'); });
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    const pal = P[s.theme];
+    stage.style.color = pal.fg; $('#chrome').style.color = pal.fg; barsEl.style.color = pal.fg;
+    $('#backdrop').style.background = `radial-gradient(circle at 30% 30%, ${s.bg || pal.bg}, transparent 60%), radial-gradient(circle at 70% 70%, ${pal.ac}, transparent 55%)`;
+    fills.forEach((f, j) => f.style.width = j < idx ? '100%' : '0');
+    elapsed = 0; t0 = performance.now(); waitUntil = 0;
+    if (s.enter) s.enter(el);
+    countUp(el); fillBars(el);
+    if (started) {
+      Music.setEnergy(s.energy);
+      if (s.cue === 'riser') Music.riser(s.dur / 1000 - .2);
+      if (s.cue === 'impact') Music.impact();
+    }
+    $('#chrome').style.visibility = barsEl.style.visibility = idx === 0 ? 'hidden' : 'visible';
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const s = S[idx];
+    if (paused || held || !started) { t0 = now - elapsed; return; }
+    if (s.quiz) { if (waitUntil && now >= waitUntil) next(); return; }
+    if (!s.dur) return;
+    elapsed = now - t0;
+    fills[idx].style.width = Math.min(100, elapsed / s.dur * 100) + '%';
+    if (elapsed >= s.dur) next();
+  }
+  function next() { if (idx < S.length - 1) show(idx + 1); }
+  function prev() { show(idx - 1 < 1 && started ? 1 : idx - 1); }
+  function setPaused(p) {
+    paused = p; stage.classList.toggle('paused', p);
+    $('#icoPause').innerHTML = p ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+    p ? Music.suspend() : Music.resume();
+  }
+  function begin() { if (started) return; started = true; if (!MUTED_START) Music.start(); updateSound(); show(1); }
+  function updateSound() { $('#icoSound').style.opacity = Music.on ? 1 : .4; }
+
+  let downAt = null;
+  const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) Music.resume(); return true; } return false; };
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || !started) { downAt = null; return; }
+    downAt = { x: e.clientX }; held = false; clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Music.suspend(); }, 260);
+  });
+  stage.addEventListener('pointerup', e => {
+    clearTimeout(holdTimer);
+    if (!downAt) return; const d = downAt; downAt = null;
+    if (release()) return;
+    const r = stage.getBoundingClientRect(); const back = d.x - r.left < r.width * .3;
+    Music.tap(); back ? prev() : next();
+  });
+  stage.addEventListener('pointerleave', () => { clearTimeout(holdTimer); downAt = null; release(); });
+  $('#navPrev').onclick = () => started && prev();
+  $('#navNext').onclick = () => started ? next() : begin();
+  $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
+  $('#btnSound').onclick = e => { e.stopPropagation(); Music.toggle(); updateSound(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); started ? next() : begin(); }
+    if (e.key === 'ArrowLeft') started && prev();
+    if (e.key === 'p') setPaused(!paused);
+    if (e.key === 'm') { Music.toggle(); updateSound(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else if (!paused) Music.resume(); });
+
+  show(0);
+  document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  raf = requestAnimationFrame(loop);
+  return {
+    go: i => { if (!started) begin(); show(i); },
+    resumeAfter: ms => { waitUntil = performance.now() + ms; },
+    bumpTimer: ms => { const s = S[idx]; if (s && s.dur) { elapsed = Math.max(0, Math.min(elapsed, s.dur - ms)); t0 = performance.now() - elapsed; } },
+    get idx() { return idx; },
+    count: S.length,
+  };
+})();
+</script>
+</body>
+</html>

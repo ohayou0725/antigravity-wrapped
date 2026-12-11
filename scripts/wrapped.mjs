@@ -2,7 +2,7 @@
 // Antigravity Wrapped: reads your local Google Antigravity history and builds a
 // Wrapped-style story page. Everything stays on this computer.
 //
-//   node wrapped.mjs [--year 2026] [--name Alex] [--data <antigravity dir>] [--out <dir>] [--no-open]
+//   node wrapped.mjs [--year 2026] [--name Alex] [--lang zh|en] [--data <antigravity dir>] [--out <dir>] [--no-open]
 //
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,6 +28,7 @@ Usage:
 Options:
   --year <YYYY>   Recap a specific year (default: current year)
   --name <Name>   Override the first name shown on the cover & share card
+  --lang <zh|en>  Output language: zh (default) or en
   --data <path>   Override Antigravity data dir (default: ~/.gemini/antigravity)
   --out <dir>     Output directory (default: ~/antigravity-wrapped)
   --no-open       Generate HTML and JSON without launching the browser
@@ -39,6 +40,8 @@ const arg = (name, def) => {
   return i === -1 ? def : (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : true);
 };
 const YEAR = Number(arg('year', new Date().getFullYear()));
+const LANG = String(arg('lang', 'zh')).toLowerCase().startsWith('en') ? 'en' : 'zh';
+const IS_ZH = LANG === 'zh';
 const OPEN = !argv.includes('--no-open');
 const AG_DIR = path.resolve(String(arg('data', process.env.ANTIGRAVITY_DATA_DIR || path.join(os.homedir(), '.gemini', 'antigravity'))));
 const OUT_DIR = path.resolve(String(arg('out', path.join(os.homedir(), 'antigravity-wrapped'))));
@@ -501,7 +504,32 @@ const traits = {
   speed: clamp(sessionsN / activeDaysN / 6),
 };
 
-const ARCHETYPES = [
+const ARCHETYPES = IS_ZH ? [
+  { key: 'architect', name: '架构造物主', score: traits.build * 0.6 + traits.marathon * 0.4, colors: ['#FF6B35', '#FFD23F'],
+    tagline: '你为创造而来，也真的造出了不少东西。', desc: '你把大部分 Antigravity 时间都投入在实打实的构建上：新建文件、大刀阔斧修改、搭建完整系统。你画蓝图，让 Antigravity 砌砖。' },
+  { key: 'owl', name: '深夜猫头鹰', score: traits.night * 1.6, colors: ['#5B2EFF', '#00E5FF'],
+    tagline: '你最好的灵感，总在夜幕降临后出现。', desc: '很大一部分提示词都在晚上 9 点之后发出。当别人入睡时，你和 Antigravity 正在上线新东西。' },
+  { key: 'lark', name: '清晨早行者', score: traits.early * 1.4, colors: ['#FFB703', '#FF5D8F'],
+    tagline: '一杯咖啡，然后打开 Antigravity。', desc: '在大多数人还没掀开电脑盖的时候，你已经完成了最高效的产出。清晨是你的主场。' },
+  { key: 'delegator', name: '全局指挥官', score: traits.delegate * 1.1, colors: ['#00C2A8', '#B4FF39'],
+    tagline: '能带队冲锋，何必单打独斗？', desc: '你像任务总指挥一样调度子代理、后台任务和浏览器自动化。你把 Antigravity 当作一支团队，而不只是聊天框。' },
+  { key: 'shipper', name: '交付狂魔', score: traits.shipper, colors: ['#FF3D71', '#FFC93C'],
+    tagline: '没提交上线，就等于没发生。', desc: '你的会话总以 commit 和 push 收尾。你把 Antigravity 当作并肩作战、必须按时交付的队友。' },
+  { key: 'toolsmith', name: '工具锻造师', score: traits.toolsmith * 0.9, colors: ['#7B2FF7', '#F72585'],
+    tagline: '你造工具，来造更多东西。', desc: 'Skills、斜杠命令与 MCP 连接器串联起了你的工作流。你已经把 Antigravity 改装成了专属利器。' },
+  { key: 'marathoner', name: '深度马拉松', score: traits.marathon * 0.85, colors: ['#0EAD69', '#3BCEAC'],
+    tagline: '你不是打开一次会话，你是直接住进去了。', desc: '你的会话既长又深。一旦盯上一个问题，不把它彻底啃下来绝不收手。' },
+  { key: 'speedrunner', name: '极速速通手', score: (1 - traits.marathon) * 0.45 + traits.speed * 0.45, colors: ['#FF006E', '#3A86FF'],
+    tagline: '进来、搞定、下一个。', desc: '高频、干脆、短平快。你清楚自己要什么，精准下指令，拿到结果立刻奔赴下一站。' },
+  { key: 'wordsmith', name: '文字炼金师', score: caseShare('Writing & content') * 1.8, colors: ['#E63946', '#F1FAEE'],
+    tagline: '你的键盘自带声音。', desc: '文档、文章、推文与大纲。对你来说，Antigravity 不止是写代码的助手，更是默契的创作搭档。' },
+  { key: 'detective', name: '除虫神探', score: caseShare('Fixing bugs') * 1.8 + traits.research * 0.15, colors: ['#2EC4B6', '#CBF3F0'],
+    tagline: '没有一个 Bug 能在你手下存活。', desc: '这一年你一直在追查根因、逐个击破。报错信息吓不倒你，它们只是指向真相的线索。' },
+  { key: 'explorer', name: '好奇探索家', score: traits.variety * 0.6 + traits.research * 0.3, colors: ['#FB8500', '#8ECAE6'],
+    tagline: '一眨眼，又钻进一个新领域。', desc: '你在不同项目、文档和深度研究主题间自由穿梭。好奇心就是你的操作系统。' },
+  { key: 'diplomat', name: '礼貌外交官', score: traits.polite * 0.8, colors: ['#FF8FAB', '#FFE5EC'],
+    tagline: '哪怕面对机器，依然保持风度。', desc: '你对 AI 说“请”和“谢谢”的次数超过了绝大多数人。真到 AI 接管世界那天，你一定在白名单上。' },
+] : [
   { key: 'architect', name: 'The Architect', score: traits.build * 0.6 + traits.marathon * 0.4, colors: ['#FF6B35', '#FFD23F'],
     tagline: 'You came to build, and you built a lot.', desc: 'Most of your Antigravity time went into making things: new files, big edits, whole systems. You think in blueprints and let Antigravity lay the bricks.' },
   { key: 'owl', name: 'The Night Owl', score: traits.night * 1.6, colors: ['#5B2EFF', '#00E5FF'],
@@ -537,7 +565,12 @@ const code = [
   traits.night > traits.early || meanHour >= 15 ? 'O' : 'L',
   medianSession >= 20 ? 'M' : 'Q',
 ].join('');
-const codeLegend = {
+const codeLegend = IS_ZH ? {
+  B: ['构建型', '写得比读得更多。'], R: ['阅读型', '动手前先摸清全貌。'],
+  D: ['调度型', '派发子代理分而治之。'], S: ['单挑型', '你和 Antigravity 一对一。'],
+  O: ['夜行型', '越晚越有状态。'], L: ['早起型', '清晨效率最高。'],
+  M: ['持久型', '深入持久的会话。'], Q: ['速战型', '短平快精准出击。'],
+} : {
   B: ['Builder', 'You write more than you read.'], R: ['Reader', 'You explore before you touch anything.'],
   D: ['Delegator', 'You dispatch subagents to divide and conquer.'], S: ['Solo', 'You and Antigravity, one on one.'],
   O: ['Owl', 'You peak late.'], L: ['Lark', 'You peak early.'],
@@ -559,8 +592,10 @@ for (const k of activeDayKeys) {
   heat[k] = d.prompts || Math.max(1, d.msgs ? Math.round(d.msgs / 4) : (d.sessions || 1));
 }
 const peakHour = A.hours.indexOf(Math.max(...A.hours));
-const fmtHour = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
-const clockLabel = peakHour >= 21 || peakHour < 4 ? 'Night Owl' : peakHour < 10 ? 'Early Bird' : peakHour < 13 ? 'Morning Builder' : peakHour < 18 ? 'Afternoon Grinder' : 'Evening Shipper';
+const fmtHour = h => IS_ZH ? `${String(h).padStart(2, '0')}:00` : `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const clockLabel = IS_ZH
+  ? (peakHour >= 21 || peakHour < 4 ? '深夜猫头鹰' : peakHour < 10 ? '清晨早行者' : peakHour < 13 ? '上午构建者' : peakHour < 18 ? '午后实干家' : '傍晚交付手')
+  : (peakHour >= 21 || peakHour < 4 ? 'Night Owl' : peakHour < 10 ? 'Early Bird' : peakHour < 13 ? 'Morning Builder' : peakHour < 18 ? 'Afternoon Grinder' : 'Evening Shipper');
 const firstDay = activeDayKeys[0] || null;
 const transcriptFirstDay = transcriptDayKeys[0] || null;
 const yearStart = `${YEAR}-01-01`;
@@ -576,15 +611,25 @@ const topSwear = topSwearEntry ? { word: topSwearEntry[0], count: topSwearEntry[
 const niceCount = (A.please || 0) + (A.thanks || 0) + (A.sorry || 0) + (A.wow || 0);
 const spicyCount = (A.swears || 0) + (A.pushback || 0) + (A.allCaps || 0);
 const politenessPct = niceCount + spicyCount > 0 ? Math.round((niceCount / (niceCount + spicyCount)) * 100) : 50;
-const [vibeLabel, vibeLine] = (niceCount + spicyCount) === 0
-  ? ['Strictly Business', 'Zero small talk. Pure commands.']
-  : politenessPct >= 75
-    ? ['Certified Polite', 'When AI takes over, you are on the VIP list.']
-    : politenessPct >= 45
-      ? ['Balanced Boss', 'Kind when it works. Real when it breaks.']
-      : politenessPct >= 20
-        ? ['Tough Critic', 'You keep the agent on its toes.']
-        : ['Pure Chaos', 'No manners. Just vibes and deadlines.'];
+const [vibeLabel, vibeLine] = IS_ZH
+  ? ((niceCount + spicyCount) === 0
+    ? ['纯干活派', '零寒暄，全是干脆利落的指令。']
+    : politenessPct >= 75
+      ? ['五星礼貌大师', '等 AI 接管世界那天，你稳坐 VIP 席位。']
+      : politenessPct >= 45
+        ? ['恩威并施老板', '好用时夸得真诚，出锅时也不留情面。']
+        : politenessPct >= 20
+          ? ['严苛把关人', '时刻让 Agent 保持最高警觉。']
+          : ['纯粹混沌派', '不讲客套，只讲进度和死线。'])
+  : ((niceCount + spicyCount) === 0
+    ? ['Strictly Business', 'Zero small talk. Pure commands.']
+    : politenessPct >= 75
+      ? ['Certified Polite', 'When AI takes over, you are on the VIP list.']
+      : politenessPct >= 45
+        ? ['Balanced Boss', 'Kind when it works. Real when it breaks.']
+        : politenessPct >= 20
+          ? ['Tough Critic', 'You keep the agent on its toes.']
+          : ['Pure Chaos', 'No manners. Just vibes and deadlines.']);
 const receiptSamples = {};
 for (const [cat, s] of Object.entries(A.receiptSamples || {})) {
   if (s && s.text) receiptSamples[cat] = { text: s.text, date: s.ts ? dayKey(new Date(s.ts)) : null };
@@ -592,6 +637,7 @@ for (const [cat, s] of Object.entries(A.receiptSamples || {})) {
 
 const data = {
   version: 1,
+  lang: LANG,
   year: YEAR,
   name,
   generatedAt: new Date().toISOString(),
@@ -719,10 +765,10 @@ const data = {
     code,
     legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
     traits: [
-      { label: 'Builder', value: traits.build },
-      { label: 'Night owl', value: traits.night },
-      { label: 'Delegator', value: traits.delegate },
-      { label: 'Marathoner', value: traits.marathon },
+      { label: IS_ZH ? '构建倾向' : 'Builder', value: traits.build },
+      { label: IS_ZH ? '夜猫指数' : 'Night owl', value: traits.night },
+      { label: IS_ZH ? '调度指数' : 'Delegator', value: traits.delegate },
+      { label: IS_ZH ? '持久指数' : 'Marathoner', value: traits.marathon },
     ],
   },
 };
@@ -731,7 +777,8 @@ const data = {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const jsonPath = path.join(OUT_DIR, `antigravity-wrapped-${YEAR}.json`);
 fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
-const tpl = fs.readFileSync(path.join(ROOT, 'assets', 'template.html'), 'utf8');
+const tplFile = IS_ZH ? 'template.zh.html' : 'template.html';
+const tpl = fs.readFileSync(path.join(ROOT, 'assets', tplFile), 'utf8');
 const html = tpl.replace('/*__WRAPPED_DATA__*/null', JSON.stringify(data).replace(/</g, '\\u003c'));
 const htmlPath = path.join(OUT_DIR, `antigravity-wrapped-${YEAR}.html`);
 fs.writeFileSync(htmlPath, html);

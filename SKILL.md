@@ -22,12 +22,13 @@ One command turns a person's Google Antigravity history into a Spotify Wrapped s
    node --version
    ```
 
-2. Build the Wrapped. Pass any options the user gave (`--year`, `--name`, `--data`, `--out`, `--no-open`). The script prints progress to stderr and the finished HTML path to stdout, then opens the page in their default browser.
+2. Build the Wrapped. Pass any options the user gave (`--year`, `--name`, `--lang`, `--data`, `--out`, `--no-open`). The script prints progress to stderr and the finished HTML path to stdout, then opens the page in their default browser.
 
    ```bash
    node "<this skill folder>/scripts/wrapped.mjs"
    ```
 
+   - `--lang zh|en` switches between Chinese (default, `zh`) and the original English (`en`) edition.
    - `--no-open` skips opening the browser.
    - `--out <dir>` changes the output folder (default `~/antigravity-wrapped/`).
    - `--data <dir>` overrides the Antigravity data folder (default `~/.gemini/antigravity` or `ANTIGRAVITY_DATA_DIR`).

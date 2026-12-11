@@ -1,7 +1,7 @@
 {
   "name": "antigravity-wrapped",
   "version": "1.0.0",
-  "description": "Your year with Google Antigravity, told like Spotify Wrapped. 100% local, zero dependencies.",
+  "description": "Your year with Google Antigravity, told like Spotify Wrapped (Chinese & English). 100% local, zero dependencies.",
   "type": "module",
   "files": [
     "scripts/",
@@ -21,7 +21,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/h0674/antigravity-wrapped.git"
+    "url": "https://github.com/ohayou0725/antigravity-wrapped.git"
   },
   "keywords": [
     "antigravity",
